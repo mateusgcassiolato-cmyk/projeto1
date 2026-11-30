@@ -26,16 +26,6 @@ function Painel() {
   const prev = weekStats(s, addDays(ws, -7));
   const insight = energyInsight(s.energy);
 
-  // semana-base: a primeira semana com uso real
-  const firstDates = [...s.blocks.map((b) => b.date), ...s.dayReviews.map((r) => r.date)].sort();
-  const baseWs = firstDates.length ? weekStartOf(firstDates[0]) : ws;
-  const base = weekStats(s, baseWs);
-  const hasHistory = baseWs < ws;
-  const last4 = [0, 1, 2, 3].map((i) => addDays(ws, -7 * i));
-  const plannedWeeks = last4.filter((w) => s.weekPlans.some((p) => p.weekStart === w && p.doneAt)).length;
-  const basePlanned = s.weekPlans.some((p) => p.weekStart === baseWs && p.doneAt);
-  const mornings30 = s.mornings.filter((m) => m.date >= addDays(todayStr(), -29) && m.oneThing).length;
-
   const totalType = BLOCK_TYPE_LIST.reduce((a, t) => a + (cur.byType[t] ?? 0), 0);
 
   const suggestions: string[] = [];
@@ -88,32 +78,6 @@ function Painel() {
           </ul>
         </section>
       )}
-
-      <section className="-mx-4 mt-8 bg-[#f2f2f2] px-4 py-8 text-black">
-        <h2 className="text-[26px] font-extrabold leading-[1.05] tracking-tight">Criativo sem método vs. você com blocos de tempo.</h2>
-        <p className="mt-2 text-sm text-neutral-600">
-          {hasHistory ? "Sua primeira semana comparada com esta, usando os seus dados." : "A comparação aparece a partir da sua 2ª semana de uso. Abaixo, seus números de agora."}
-        </p>
-        <div className="mt-6 grid grid-cols-2 gap-4 border-b border-neutral-300 pb-3 text-sm font-extrabold uppercase leading-tight">
-          <span>{hasHistory ? "Início" : "Sem blocos"}</span>
-          <span>Agora</span>
-        </div>
-        {[
-          ["Vive apagando incêndios", hasHistory ? (basePlanned ? "Semana planejada" : "Sem planejamento") : "Sem planejamento", `${plannedWeeks}/4 semanas planejadas com antecedência`],
-          ["Bloqueios criativos frequentes", hasHistory ? `${formatHours(base.deepMin)} de foco` : "Foco irregular", `${formatHours(cur.deepMin)} de foco profundo na semana`],
-          ["Termina o dia exausto", hasHistory ? `Humor ${one(base.moodAvg)}/5` : "Exausto e frustrado", `Humor no encerramento: ${one(cur.moodAvg)}/5`],
-          ["Oscila entre hiperatividade e burnout", hasHistory && base.energyStd !== null ? `Variação ±${one(base.energyStd)}` : "Energia instável", cur.energyAvg === null ? "Registre sua energia para medir" : `Energia ${one(cur.energyAvg)}/5${cur.energyStd !== null ? `, variação ±${one(cur.energyStd)}` : ""}`],
-          ["Não sabe por onde começar", hasHistory ? `${base.priorities.length} de 3 prioridades` : "Sem prioridades", `${cur.priorities.length} de 3 prioridades definidas · ${mornings30} dia(s) com a UMA coisa (30d)`],
-        ].map(([label, before, now]) => (
-          <div key={label} className="grid grid-cols-2 gap-4 border-b border-neutral-300 py-4 text-[15px] font-bold leading-snug">
-            <div className="text-neutral-500">
-              <span className="block text-[11px] font-bold uppercase tracking-wide text-neutral-400">{label}</span>
-              {before}
-            </div>
-            <div className="text-black">{now}</div>
-          </div>
-        ))}
-      </section>
 
       <Link href="/diagnostico/" className="card mt-6 flex items-center justify-between">
         <div>
