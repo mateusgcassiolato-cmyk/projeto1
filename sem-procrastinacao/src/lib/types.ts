@@ -91,4 +91,33 @@ export interface Settings {
   ritualsInCalendar: boolean;
   lastBackupAt?: number;
   diagnosisDone: boolean;
+  weeklyFocusGoalHours: number;
+  sounds: boolean;
+}
+
+/** Hábito diário (estilo Streaks/TickTick). */
+export interface Habit {
+  id: string;
+  title: string;
+  emoji: string;
+  weekdays: number[]; // dias em que o hábito vale
+  createdAt: number;
+  archived?: boolean;
+}
+
+/** Sessão de foco em andamento — salva para sobreviver a troca de tela/app. */
+export interface ActiveFocus {
+  blockId?: string;
+  startedAt: number;
+  endsAt: number;
+  minutes: number;
+  pausedLeft: number | null; // segundos restantes quando pausado
+  pausedMs: number;
+  pauseStart?: number;
+  distractions: number;
+}
+
+export interface Achievement {
+  id: string;
+  at: number;
 }

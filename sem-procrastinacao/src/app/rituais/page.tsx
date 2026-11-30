@@ -39,18 +39,18 @@ function Rituais() {
         <p className="label">Constância (sem culpa)</p>
         <div className="flex items-end gap-6">
           <div>
-            <span className="text-3xl font-extrabold text-white">{last7}</span>
+            <span className="text-3xl font-bold text-white">{last7}</span>
             <span className="text-neutral-500">/7 dias</span>
           </div>
           <div>
-            <span className="text-3xl font-extrabold text-white">{last30}</span>
+            <span className="text-3xl font-bold text-white">{last30}</span>
             <span className="text-neutral-500">/30 dias</span>
           </div>
         </div>
         <p className="mt-2 text-xs text-neutral-500">Dias encerrados com ritual. Falhar um dia não zera nada: só recomece.</p>
         <div className="mt-3 flex gap-1">
           {Array.from({ length: 14 }, (_, i) => addDays(today, i - 13)).map((d) => (
-            <span key={d} className={`h-6 flex-1 rounded ${s.dayReviews.some((r) => r.date === d) ? "bg-sun" : "bg-ink-600"}`} title={d} />
+            <span key={d} className={`h-6 flex-1 rounded ${s.dayReviews.some((r) => r.date === d) ? "bg-brand" : "bg-ink-600"}`} title={d} />
           ))}
         </div>
       </section>
@@ -60,12 +60,12 @@ function Rituais() {
           <li key={it.href}>
             <Link href={it.href} className="card flex items-center gap-3">
               <div className="flex-1">
-                <p className="step text-xs">[{it.step}]</p>
-                <p className="mt-1 text-lg font-extrabold text-white">{it.title}</p>
+                <p className="step text-xs">{it.step}</p>
+                <p className="mt-1 text-lg font-bold text-white">{it.title}</p>
                 <p className="mt-0.5 text-sm text-neutral-400">{it.text}</p>
                 <p className="mt-2 text-[11px] font-bold uppercase text-neutral-500">{it.when}</p>
               </div>
-              {it.done ? <CheckCircle2 className="shrink-0 text-sun" /> : <ArrowRight className="shrink-0 text-neutral-500" />}
+              {it.done ? <CheckCircle2 className="shrink-0 text-brand" /> : <ArrowRight className="shrink-0 text-neutral-500" />}
             </Link>
           </li>
         ))}

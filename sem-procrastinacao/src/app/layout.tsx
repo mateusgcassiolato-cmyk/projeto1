@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { BottomNav } from "@/components/BottomNav";
 import { AppBoot } from "@/components/AppBoot";
+import { FocusBanner, FocusHost } from "@/components/FocusMode";
+import { QuickCapture } from "@/components/QuickCapture";
+import { Celebration } from "@/components/Celebration";
 
 export const metadata: Metadata = {
   title: "Sem Procrastinação",
@@ -27,13 +30,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         />
       </head>
       <body className="font-sans antialiased">
         <AppBoot />
         <main className="mx-auto min-h-screen max-w-xl px-4 pb-28 pt-5">{children}</main>
+        <FocusBanner />
+        <QuickCapture />
         <BottomNav />
+        <FocusHost />
+        <Celebration />
       </body>
     </html>
   );

@@ -1,8 +1,8 @@
 // Service worker: deixa o app abrir offline.
 // Páginas: rede primeiro (pega a versão nova), cache como reserva.
 // Arquivos estáticos (_next, ícones, fontes): cache primeiro.
-const CACHE = "sp-v1";
-const CORE = ["/", "/semana/", "/caixa/", "/rituais/", "/painel/", "/diagnostico/", "/ajustes/", "/rituais/manha/", "/rituais/encerramento/", "/rituais/semanal/", "/manifest.webmanifest", "/icons/icon-192.png"];
+const CACHE = "sp-v2";
+const CORE = ["/", "/semana/", "/caixa/", "/rituais/", "/painel/", "/diagnostico/", "/ajustes/", "/rituais/manha/", "/rituais/encerramento/", "/rituais/semanal/", "/habitos/", "/conquistas/", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

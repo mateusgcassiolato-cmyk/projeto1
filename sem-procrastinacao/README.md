@@ -10,7 +10,17 @@ Sistema pessoal de produtividade baseado na metodologia **Blocos do Tempo**, fei
 | **2 · Estruture sua semana em blocos** | `Semana` + `Caixa` | Planejador semanal com 6 tipos de bloco, aplicação do dia modelo, avisos de sobrecarga, caixa de entrada única (cada tarefa vai para um bloco ou é descartada) e envio ao Google Agenda. |
 | **3 · Produza sem ansiedade** | `Agora` + `Rituais` | Tela "o que fazer agora", modo foco com ritual de entrada, captura de distrações, kit anti-bloqueio ("Travei"), ritual da manhã, encerramento do dia e planejamento semanal guiado. |
 
-**Tipos de bloco:** 🟣 Criação profunda · 🔵 Trabalho raso · 🟢 Reuniões · 🟡 Aprendizado · ⚪ Descanso · 🔴 Buffer
+**Tipos de bloco:** 🟣 Criação profunda · 🔵 Trabalho raso · 🟠 Reuniões · 🟡 Aprendizado · ⚪ Descanso · 🔴 Buffer
+
+### Recursos inspirados em apps parecidos
+- **Hábitos diários** (como Streaks/TickTick): sequência 🔥 que respeita os dias programados, histórico de 7 dias e taxa de 30 dias.
+- **Níveis, XP e conquistas** (como Habitica): cada ritual, bloco, minuto de foco, tarefa e hábito vale XP, com comemoração (confete, som e vibração).
+- **Mural de vitórias**: tudo o que você escreveu no encerramento, para reler nos dias difíceis.
+- **Foco que não se perde** (como Forest): anel de progresso, minimizar e continuar navegando, e o timer segue contando mesmo com o app fechado.
+- **Ajustar o dia em tempo real** (como Structured): +15 min, "Terminei", empurrar o resto do dia, adiar ou começar um bloco agora.
+- **Captura rápida**: botão "+" em todas as telas, ditado por voz e **Compartilhar → Sem Procrastinação** a partir de qualquer app do Android.
+- **Meta semanal de foco** com anel na tela inicial e gráfico das últimas 8 semanas.
+- **Lembrete de backup** quando passa de 7 dias sem backup.
 
 ### Para não cair em desuso
 - Rituais curtos: manhã em 2 minutos, encerramento em 3 minutos.

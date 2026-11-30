@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Hydrated, Scale } from "@/components/ui";
 import { Stepper } from "@/components/Stepper";
 import { useGoogle } from "@/components/useGoogle";
+import { reward } from "@/lib/feedback";
 import { useStore } from "@/lib/store";
 import { BLOCK_TYPES, THIEVES } from "@/lib/blocks";
 import { formatHours, parseDate, todayStr } from "@/lib/date";
@@ -37,6 +38,7 @@ function Encerramento() {
   const [finished, setFinished] = useState(false);
 
   const blocks = s.blocks.filter((b) => b.date === today);
+  const focused = new Set(s.focus.map((f) => f.blockId).filter(Boolean));
   const blockIds = new Set(blocks.map((b) => b.id));
   const pending = s.tasks.filter((t) => t.status === "agendada" && t.blockId && blockIds.has(t.blockId));
   const doneToday = s.tasks.filter((t) => t.doneAt && new Date(t.doneAt).toDateString() === parseDate(today).toDateString());
@@ -46,7 +48,9 @@ function Encerramento() {
   const finish = () => {
     // tarefas não feitas voltam para a caixa, sem culpa: entram no próximo planejamento
     for (const t of pending) s.updateTask(t.id, { status: "caixa", blockId: undefined });
-    for (const b of blocks) if (b.status === "planejado") s.updateBlock(b.id, { status: "pulado" });
+    // blocos não marcados: com sessão de foco contam como feitos, os demais como pulados
+    for (const b of blocks) if (b.status === "planejado") s.updateBlock(b.id, { status: focused.has(b.id) ? "feito" : "pulado" });
+    reward();
     s.saveDayReview({ date: today, wins: wins.trim(), mood: mood ?? 3, thieves, minimal, doneAt: Date.now() });
     google.backupIfConnected();
     setFinished(true);
@@ -58,9 +62,9 @@ function Encerramento() {
         <div className="text-6xl">🌙</div>
         <h1 className="h1 mt-4">Dia encerrado.<br />Pode desligar.</h1>
         <div className="mt-6 grid w-full grid-cols-3 gap-2">
-          <div className="card"><p className="text-2xl font-extrabold text-white">{blocks.filter((b) => b.status === "feito" || b.status === "parcial").length}</p><p className="text-[11px] text-neutral-500">blocos</p></div>
-          <div className="card"><p className="text-2xl font-extrabold text-white">{doneToday.length}</p><p className="text-[11px] text-neutral-500">tarefas</p></div>
-          <div className="card"><p className="text-2xl font-extrabold text-white">{formatHours(focusToday)}</p><p className="text-[11px] text-neutral-500">de foco</p></div>
+          <div className="card"><p className="text-2xl font-bold text-white">{blocks.filter((b) => b.status === "feito" || b.status === "parcial").length}</p><p className="text-[11px] text-neutral-500">blocos</p></div>
+          <div className="card"><p className="text-2xl font-bold text-white">{doneToday.length}</p><p className="text-[11px] text-neutral-500">tarefas</p></div>
+          <div className="card"><p className="text-2xl font-bold text-white">{formatHours(focusToday)}</p><p className="text-[11px] text-neutral-500">de foco</p></div>
         </div>
         {wins && <p className="muted mt-6 max-w-sm">“{wins}”</p>}
         <Link href="/" className="btn-primary mt-8 w-full">Até amanhã</Link>
@@ -92,12 +96,13 @@ function Encerramento() {
             <li key={b.id} className="card p-3">
               <div className="mb-2 flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: BLOCK_TYPES[b.type].color }} />
-                <span className="font-mono text-xs text-neutral-400">{b.start}</span>
+                <span className="text-xs text-neutral-400">{b.start}</span>
                 <span className="truncate font-bold text-white">{b.title}</span>
+                {focused.has(b.id) && <span className="ml-auto shrink-0 text-[11px] font-semibold text-brand">🎯 teve foco</span>}
               </div>
               <div className="grid grid-cols-3 gap-1.5">
                 {STATUS.map((st) => (
-                  <button key={st.id} onClick={() => s.updateBlock(b.id, { status: st.id })} className={`rounded-lg py-2 text-xs font-bold ${b.status === st.id ? "bg-sun text-black" : "bg-ink-600 text-neutral-300"}`}>
+                  <button key={st.id} onClick={() => s.updateBlock(b.id, { status: st.id })} className={`rounded-lg py-2 text-xs font-bold ${b.status === st.id ? "bg-brand text-black" : "bg-ink-600 text-neutral-300"}`}>
                     {st.label}
                   </button>
                 ))}
@@ -105,6 +110,7 @@ function Encerramento() {
             </li>
           ))}
         </ul>
+        <p className="mt-3 text-xs text-neutral-500">Blocos sem marcação: com foco registrado contam como feitos; os outros, como pulados.</p>
         {pending.length > 0 && (
           <p className="mt-4 text-sm text-neutral-400">
             {pending.length} tarefa(s) não concluída(s) voltam para a caixa de entrada e entram no próximo planejamento. Sem culpa.
@@ -123,7 +129,7 @@ function Encerramento() {
           {THIEVES.map((t) => {
             const on = thieves.includes(t);
             return (
-              <button key={t} onClick={() => setThieves((p) => (on ? p.filter((x) => x !== t) : [...p, t]))} className={`rounded-full px-4 py-2 text-sm font-bold ${on ? "bg-sun text-black" : "bg-ink-600 text-neutral-300"}`}>
+              <button key={t} onClick={() => setThieves((p) => (on ? p.filter((x) => x !== t) : [...p, t]))} className={`rounded-full px-4 py-2 text-sm font-bold ${on ? "bg-brand text-black" : "bg-ink-600 text-neutral-300"}`}>
                 {t}
               </button>
             );

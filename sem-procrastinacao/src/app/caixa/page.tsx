@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Trash2 } from "lucide-react";
 import { Hydrated, PageHeader, Sheet, Toast } from "@/components/ui";
 import { useStore } from "@/lib/store";
@@ -23,6 +23,17 @@ function Caixa() {
   const [edit, setEdit] = useState("");
   const [toast, setToast] = useState<string | null>(null);
   const [showDone, setShowDone] = useState(false);
+
+  // conteúdo compartilhado de outro app (Compartilhar → Sem Procrastinação)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const parts = [q.get("title"), q.get("text"), q.get("url")].filter((x): x is string => !!x && !!x.trim());
+    if (!parts.length) return;
+    const title = Array.from(new Set(parts)).join(" — ").slice(0, 300);
+    useStore.getState().addTask(title);
+    setToast("Recebido de outro app ✓");
+    window.history.replaceState(null, "", "/caixa/");
+  }, []);
 
   const inbox = s.tasks.filter((t) => t.status === "caixa");
   const scheduled = s.tasks.filter((t) => t.status === "agendada");
@@ -93,7 +104,7 @@ function Caixa() {
               <button onClick={() => open(t)} className="flex w-full items-center gap-3 rounded-xl bg-ink-700 px-4 py-3 text-left">
                 <span className="flex-1 text-sm font-bold text-white">{t.title}</span>
                 {t.fromDistraction && <span className="text-[10px] font-bold uppercase text-neutral-500">do foco</span>}
-                <span className="text-xs font-bold text-sun">Processar</span>
+                <span className="text-xs font-bold text-brand">Processar</span>
               </button>
             </li>
           ))}
@@ -125,7 +136,7 @@ function Caixa() {
         <ul className="mt-2 space-y-1">
           {done.map((t) => (
             <li key={t.id} className="flex items-center gap-2 px-1 text-sm text-neutral-500">
-              <Check size={14} className="text-sun" /> <span className="line-through">{t.title}</span>
+              <Check size={14} className="text-brand" /> <span className="line-through">{t.title}</span>
               <button onClick={() => s.toggleTask(t.id)} className="ml-auto text-xs">
                 desfazer
               </button>
@@ -189,10 +200,10 @@ function Caixa() {
                             setSel(null);
                             setToast(`Agendada em ${b.title}`);
                           }}
-                          className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${sel.blockId === b.id ? "bg-sun text-black" : "bg-ink-700 text-white"}`}
+                          className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${sel.blockId === b.id ? "bg-brand text-black" : "bg-ink-700 text-white"}`}
                         >
                           <span className="h-2.5 w-2.5 rounded-full" style={{ background: BLOCK_TYPES[b.type].color }} />
-                          <span className="font-mono text-xs opacity-70">{b.start}</span>
+                          <span className="text-xs opacity-70">{b.start}</span>
                           <span className="truncate font-bold">{b.title}</span>
                         </button>
                       ))}

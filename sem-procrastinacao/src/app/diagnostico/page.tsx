@@ -39,7 +39,7 @@ function EnergyMap() {
   const insight = energyInsight(energy);
   return (
     <section>
-      <p className="step">[MAPA DE ENERGIA]</p>
+      <p className="step">MAPA DE ENERGIA</p>
       <h2 className="h2 mt-1">Seus picos e vales</h2>
       <div className="card mt-3">
         <div className="flex h-32 items-end gap-[3px]">
@@ -47,7 +47,7 @@ function EnergyMap() {
             <div key={h.hour} className="flex flex-1 flex-col items-center justify-end">
               <div
                 className="w-full rounded-t"
-                style={{ height: h.avg ? `${(h.avg / 5) * 100}%` : "4%", background: h.avg ? (h.avg >= 4 ? "#FFE135" : h.avg >= 3 ? "#a3a3a3" : "#525252") : "#262626" }}
+                style={{ height: h.avg ? `${(h.avg / 5) * 100}%` : "4%", background: h.avg ? (h.avg >= 4 ? "#22C55E" : h.avg >= 3 ? "#a3a3a3" : "#525252") : "#262626" }}
                 title={h.avg ? `${h.hour}h: ${h.avg.toFixed(1)} (${h.n})` : `${h.hour}h: sem dados`}
               />
             </div>
@@ -58,9 +58,9 @@ function EnergyMap() {
         </div>
         <p className="mt-3 text-sm text-neutral-300">
           {insight ? (
-            <>Seu pico costuma ser às <b className="text-sun">{insight.peak.map((h) => `${h}h`).join(" e ")}</b>. A energia cai às <b className="text-white">{insight.low.map((h) => `${h}h`).join(" e ")}</b>. Coloque criação nos picos e trabalho raso nos vales.</>
+            <>Seu pico costuma ser às <b className="text-brand">{insight.peak.map((h) => `${h}h`).join(" e ")}</b>. A energia cai às <b className="text-white">{insight.low.map((h) => `${h}h`).join(" e ")}</b>. Coloque criação nos picos e trabalho raso nos vales.</>
           ) : (
-            <>Registre sua energia pela tela Agora e no ritual da manhã. Faltam <b className="text-sun">{Math.max(1, 6 - energy.length)}</b> registros para o mapa ganhar forma ({energy.length} até agora).</>
+            <>Registre sua energia pela tela Agora e no ritual da manhã. Faltam <b className="text-brand">{Math.max(1, 6 - energy.length)}</b> registros para o mapa ganhar forma ({energy.length} até agora).</>
           )}
         </p>
       </div>
@@ -78,7 +78,7 @@ function Thieves() {
   const max = ranking[0]?.[1] ?? 1;
   return (
     <section>
-      <p className="step">[SABOTADORES]</p>
+      <p className="step">SABOTADORES</p>
       <h2 className="h2 mt-1">O que está sabotando seu dia</h2>
       <div className="card mt-3">
         {ranking.length === 0 ? (
@@ -88,11 +88,11 @@ function Thieves() {
             {ranking.slice(0, 6).map(([t, n], i) => (
               <li key={t}>
                 <div className="mb-1 flex justify-between text-sm">
-                  <span className={i === 0 ? "font-bold text-sun" : "text-white"}>{t}</span>
+                  <span className={i === 0 ? "font-bold text-brand" : "text-white"}>{t}</span>
                   <span className="text-neutral-500">{n} dia(s)</span>
                 </div>
                 <div className="h-1.5 rounded-full bg-ink-600">
-                  <div className="h-full rounded-full" style={{ width: `${(n / max) * 100}%`, background: i === 0 ? "#FFE135" : "#737373" }} />
+                  <div className="h-full rounded-full" style={{ width: `${(n / max) * 100}%`, background: i === 0 ? "#22C55E" : "#737373" }} />
                 </div>
               </li>
             ))}
@@ -116,7 +116,7 @@ function TimeAudit() {
   }).filter((r) => r.planned > 0);
   return (
     <section>
-      <p className="step">[AUDITORIA · 4 SEMANAS]</p>
+      <p className="step">AUDITORIA · 4 SEMANAS</p>
       <h2 className="h2 mt-1">Para onde o tempo foi</h2>
       <div className="card mt-3">
         {rows.length === 0 ? (
@@ -157,7 +157,7 @@ function PerfectDay({ onToast }: { onToast: (m: string) => void }) {
 
   return (
     <section>
-      <p className="step">[DIA MÉDIO PERFEITO]</p>
+      <p className="step">DIA MÉDIO PERFEITO</p>
       <h2 className="h2 mt-1">Seu dia modelo</h2>
       <p className="muted mt-1">Uma rotina ideal baseada na sua realidade, não em fórmulas genéricas. Ela vira o molde da sua semana.</p>
 
@@ -173,7 +173,7 @@ function PerfectDay({ onToast }: { onToast: (m: string) => void }) {
         <>
           <div className="mt-4 grid grid-cols-7 gap-1">
             {[1, 2, 3, 4, 5, 6, 0].map((d) => (
-              <button key={d} onClick={() => setWd(d)} className={`rounded-lg py-2 text-xs font-bold ${wd === d ? "bg-sun text-black" : "bg-ink-700 text-neutral-400"}`}>
+              <button key={d} onClick={() => setWd(d)} className={`rounded-lg py-2 text-xs font-bold ${wd === d ? "bg-brand text-black" : "bg-ink-700 text-neutral-400"}`}>
                 {WEEKDAYS_SHORT[d]}
                 <span className="block text-[10px] opacity-70">{s.template.filter((t) => t.weekday === d).length}</span>
               </button>
@@ -188,7 +188,7 @@ function PerfectDay({ onToast }: { onToast: (m: string) => void }) {
               <li key={b.id}>
                 <button onClick={() => setEditing(b)} className="flex w-full items-center gap-3 rounded-lg bg-ink-700 px-3 py-2.5 text-left">
                   <span className="h-7 w-1 rounded-full" style={{ background: BLOCK_TYPES[b.type].color }} />
-                  <span className="w-24 font-mono text-xs text-neutral-400">{b.start}–{b.end}</span>
+                  <span className="w-24 text-xs text-neutral-400">{b.start}–{b.end}</span>
                   <span className="flex-1 truncate text-sm font-bold text-white">{b.title}</span>
                 </button>
               </li>
@@ -279,7 +279,7 @@ function Wizard({ onDone, onCancel }: { onDone: (n: number) => void; onCancel?: 
         <span className="label">Quando você cria melhor?</span>
         <div className="grid grid-cols-3 gap-2">
           {([["manha", "Manhã"], ["tarde", "Tarde"], ["noite", "Noite"]] as const).map(([id, l]) => (
-            <button key={id} onClick={() => setPeak(id)} className={`rounded-lg py-2.5 text-sm font-bold ${peak === id ? "bg-sun text-black" : "bg-ink-600 text-neutral-300"}`}>{l}</button>
+            <button key={id} onClick={() => setPeak(id)} className={`rounded-lg py-2.5 text-sm font-bold ${peak === id ? "bg-brand text-black" : "bg-ink-600 text-neutral-300"}`}>{l}</button>
           ))}
         </div>
       </div>
@@ -287,7 +287,7 @@ function Wizard({ onDone, onCancel }: { onDone: (n: number) => void; onCancel?: 
         <span className="label">Dias de trabalho</span>
         <div className="grid grid-cols-7 gap-1">
           {[1, 2, 3, 4, 5, 6, 0].map((d) => (
-            <button key={d} onClick={() => setDays((p) => (p.includes(d) ? p.filter((x) => x !== d) : [...p, d]))} className={`rounded-lg py-2 text-xs font-bold ${days.includes(d) ? "bg-sun text-black" : "bg-ink-600 text-neutral-400"}`}>
+            <button key={d} onClick={() => setDays((p) => (p.includes(d) ? p.filter((x) => x !== d) : [...p, d]))} className={`rounded-lg py-2 text-xs font-bold ${days.includes(d) ? "bg-brand text-black" : "bg-ink-600 text-neutral-400"}`}>
               {WEEKDAYS_SHORT[d]}
             </button>
           ))}

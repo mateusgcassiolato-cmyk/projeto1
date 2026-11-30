@@ -38,10 +38,10 @@ export function Stepper({
       </div>
       <div className="mb-5 flex gap-1">
         {Array.from({ length: total }, (_, i) => (
-          <span key={i} className={`h-1 flex-1 rounded-full ${i < step ? "bg-sun" : "bg-ink-600"}`} />
+          <span key={i} className={`h-1 flex-1 rounded-full ${i < step ? "bg-brand" : "bg-ink-600"}`} />
         ))}
       </div>
-      <p className="step">[PASSO {step}]</p>
+      <p className="step">Passo {step} de {total}</p>
       <h1 className="h1 mb-5 mt-2">{title}</h1>
       <div key={step} className="flex-1 animate-fade-in">
         {children}

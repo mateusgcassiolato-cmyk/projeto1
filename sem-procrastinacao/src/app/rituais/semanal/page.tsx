@@ -64,9 +64,9 @@ function Semanal() {
             <button onClick={() => { save(); setStep(2); }} className="btn-primary w-full">Continuar</button>
           }>
             <div className="mb-4 grid grid-cols-3 gap-2">
-              <div className="card p-3"><p className="text-xl font-extrabold text-white">{prev.completion === null ? "–" : `${Math.round(prev.completion * 100)}%`}</p><p className="text-[11px] text-neutral-500">blocos cumpridos</p></div>
-              <div className="card p-3"><p className="text-xl font-extrabold text-white">{formatHours(prev.deepMin)}</p><p className="text-[11px] text-neutral-500">foco profundo</p></div>
-              <div className="card p-3"><p className="text-xl font-extrabold text-white">{prev.closings}/7</p><p className="text-[11px] text-neutral-500">dias encerrados</p></div>
+              <div className="card p-3"><p className="text-xl font-bold text-white">{prev.completion === null ? "–" : `${Math.round(prev.completion * 100)}%`}</p><p className="text-[11px] text-neutral-500">blocos cumpridos</p></div>
+              <div className="card p-3"><p className="text-xl font-bold text-white">{formatHours(prev.deepMin)}</p><p className="text-[11px] text-neutral-500">foco profundo</p></div>
+              <div className="card p-3"><p className="text-xl font-bold text-white">{prev.closings}/7</p><p className="text-[11px] text-neutral-500">dias encerrados</p></div>
             </div>
             {prevPrios.length > 0 && (
               <div className="card mb-4">
@@ -75,7 +75,7 @@ function Semanal() {
               </div>
             )}
             {prev.pastBlocks > 0 && prev.completion !== null && prev.completion < 0.6 && (
-              <p className="mb-4 rounded-lg border border-sun/50 bg-sun-soft p-3 text-sm text-sun">
+              <p className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">
                 Você cumpriu cerca de {Math.round(prev.completion * 100)}% dos blocos. Que tal planejar menos e cumprir mais? Um plano realista vence um plano perfeito.
               </p>
             )}

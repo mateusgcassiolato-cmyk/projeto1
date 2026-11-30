@@ -26,6 +26,11 @@ function Painel() {
   const prev = weekStats(s, addDays(ws, -7));
   const insight = energyInsight(s.energy);
 
+  const weeks = Array.from({ length: 8 }, (_, i) => addDays(ws, -7 * (7 - i))).map((w) => ({ w, st: weekStats(s, w) }));
+  const maxFocus = Math.max(s.settings.weeklyFocusGoalHours * 60, ...weeks.map((x) => x.st.deepMin), 60);
+  const goal = s.settings.weeklyFocusGoalHours * 60;
+  const habitsDone7 = Array.from({ length: 7 }, (_, i) => (s.habitLog[addDays(todayStr(), -i)] ?? []).length).reduce((a, b) => a + b, 0);
+
   const totalType = BLOCK_TYPE_LIST.reduce((a, t) => a + (cur.byType[t] ?? 0), 0);
 
   const suggestions: string[] = [];
@@ -54,10 +59,45 @@ function Painel() {
         <Stat label="Dias encerrados" value={`${cur.closings}/7`} sub={`${cur.tasksDone} tarefas concluídas`} />
       </div>
 
+      <section className="card mt-4">
+        <div className="mb-3 flex items-end justify-between">
+          <p className="font-semibold text-white">Foco profundo · 8 semanas</p>
+          <p className="text-[11px] text-neutral-500">meta {s.settings.weeklyFocusGoalHours}h</p>
+        </div>
+        <div className="relative flex h-32 items-end gap-2">
+          <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-brand/40" style={{ bottom: `${(goal / maxFocus) * 100}%` }} />
+          {weeks.map(({ w, st }, i) => (
+            <div key={w} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+              <span className="text-[10px] tabular-nums text-neutral-500">{st.deepMin ? Math.round(st.deepMin / 60) + "h" : ""}</span>
+              <div
+                className={`w-full rounded-md ${st.deepMin >= goal ? "bg-brand" : i === 7 ? "bg-brand/60" : "bg-ink-500"}`}
+                style={{ height: `${Math.max(3, (st.deepMin / maxFocus) * 100)}%` }}
+              />
+            </div>
+          ))}
+        </div>
+        <div className="mt-1.5 flex gap-2">
+          {weeks.map(({ w }, i) => (
+            <span key={w} className="flex-1 text-center text-[10px] text-neutral-500">{i === 7 ? "agora" : w.slice(8, 10) + "/" + w.slice(5, 7)}</span>
+          ))}
+        </div>
+      </section>
+
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <Link href="/habitos/" className="card p-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Hábitos · 7 dias</p>
+          <p className="mt-1 text-xl font-bold text-white">{habitsDone7} {habitsDone7 === 1 ? "check-in" : "check-ins"}</p>
+        </Link>
+        <Link href="/conquistas/" className="card p-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Conquistas</p>
+          <p className="mt-1 text-xl font-bold text-white">{s.achievements.length} desbloqueadas</p>
+        </Link>
+      </div>
+
       {suggestions.length > 0 && (
         <div className="mt-4 space-y-2">
           {suggestions.map((t, i) => (
-            <p key={i} className="rounded-xl border border-sun/40 bg-sun-soft p-3 text-sm text-sun">💡 {t}</p>
+            <p key={i} className="rounded-xl border border-brand/40 bg-brand-soft p-3 text-sm text-brand">💡 {t}</p>
           ))}
         </div>
       )}
@@ -81,10 +121,10 @@ function Painel() {
 
       <Link href="/diagnostico/" className="card mt-6 flex items-center justify-between">
         <div>
-          <p className="step text-xs">[DIAGNÓSTICO]</p>
+          <p className="step text-xs">DIAGNÓSTICO</p>
           <p className="mt-1 font-bold text-white">Mapa de energia, sabotadores e dia modelo</p>
         </div>
-        <ArrowRight className="text-sun" />
+        <ArrowRight className="text-brand" />
       </Link>
     </div>
   );

@@ -7,8 +7,8 @@ export const BLOCK_TYPES: Record<
 > = {
   criacao: { label: "Criação profunda", short: "Criação", color: "#a78bfa", gcalColor: "3", emoji: "🟣", hint: "O trabalho que importa. Coloque nos seus picos de energia." },
   raso: { label: "Trabalho raso", short: "Raso", color: "#60a5fa", gcalColor: "9", emoji: "🔵", hint: "E-mails, mensagens, administrativo. Ideal nos vales de energia." },
-  reuniao: { label: "Reuniões e pessoas", short: "Reunião", color: "#4ade80", gcalColor: "10", emoji: "🟢", hint: "Calls, alinhamentos, conversas." },
-  aprendizado: { label: "Aprendizado e input", short: "Aprender", color: "#FFE135", gcalColor: "5", emoji: "🟡", hint: "Leitura, cursos, referências, pesquisa." },
+  reuniao: { label: "Reuniões e pessoas", short: "Reunião", color: "#fb923c", gcalColor: "6", emoji: "🟠", hint: "Calls, alinhamentos, conversas." },
+  aprendizado: { label: "Aprendizado e input", short: "Aprender", color: "#facc15", gcalColor: "5", emoji: "🟡", hint: "Leitura, cursos, referências, pesquisa." },
   descanso: { label: "Descanso e recarga", short: "Descanso", color: "#a3a3a3", gcalColor: "8", emoji: "⚪", hint: "Bloco de verdade, não sobra. Almoço, pausa, caminhada." },
   buffer: { label: "Buffer", short: "Buffer", color: "#f87171", gcalColor: "11", emoji: "🔴", hint: "Espaço reservado para imprevistos e incêndios." },
 };

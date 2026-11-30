@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Plus, Undo2 } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { reward } from "@/lib/feedback";
 
 /** Tarefas dentro de um bloco + puxar tarefas da caixa de entrada. */
 export function BlockTasks({ blockId, compact = false }: { blockId: string; compact?: boolean }) {
@@ -27,8 +28,11 @@ export function BlockTasks({ blockId, compact = false }: { blockId: string; comp
         {mine.map((t) => (
           <li key={t.id} className="flex items-center gap-3 rounded-lg bg-ink-800 px-3 py-2.5">
             <button
-              onClick={() => toggleTask(t.id)}
-              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 ${t.status === "feita" ? "border-sun bg-sun text-black" : "border-neutral-500"}`}
+              onClick={() => {
+                if (t.status !== "feita") reward();
+                toggleTask(t.id);
+              }}
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 ${t.status === "feita" ? "border-brand bg-brand text-black" : "border-neutral-500"}`}
               aria-label="Concluir"
             >
               {t.status === "feita" && <Check size={14} strokeWidth={3.5} />}
@@ -64,7 +68,7 @@ export function BlockTasks({ blockId, compact = false }: { blockId: string; comp
 
       {inbox.length > 0 && (
         <div className="mt-2">
-          <button onClick={() => setPicking((p) => !p)} className="text-xs font-bold text-sun">
+          <button onClick={() => setPicking((p) => !p)} className="text-xs font-bold text-brand">
             {picking ? "Fechar caixa de entrada" : `Puxar da caixa de entrada (${inbox.length})`}
           </button>
           {picking && (
@@ -75,7 +79,7 @@ export function BlockTasks({ blockId, compact = false }: { blockId: string; comp
                     onClick={() => updateTask(t.id, { status: "agendada", blockId })}
                     className="flex w-full items-center gap-2 rounded-lg border border-dashed border-ink-500 px-3 py-2 text-left text-sm text-neutral-300"
                   >
-                    <Plus size={14} className="text-sun" /> {t.title}
+                    <Plus size={14} className="text-brand" /> {t.title}
                   </button>
                 </li>
               ))}

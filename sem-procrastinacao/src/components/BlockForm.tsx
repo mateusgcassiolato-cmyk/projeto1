@@ -49,7 +49,7 @@ export function BlockForm({
               <button
                 key={t}
                 onClick={() => set({ type: t, title: v.title && v.title !== BLOCK_TYPES[v.type].label ? v.title : BLOCK_TYPES[t].label })}
-                className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-sm font-bold ${on ? "border-sun bg-sun-soft text-white" : "border-ink-500 text-neutral-300"}`}
+                className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-sm font-bold ${on ? "border-brand bg-brand-soft text-white" : "border-ink-500 text-neutral-300"}`}
               >
                 <span className="h-3 w-3 rounded-full" style={{ background: BLOCK_TYPES[t].color }} />
                 {BLOCK_TYPES[t].short}
@@ -78,11 +78,11 @@ export function BlockForm({
 
       {insight && v.type === "criacao" && (
         <p className="rounded-lg bg-ink-700 p-3 text-xs text-neutral-300">
-          ⚡ Seus picos de energia costumam ser às <b className="text-sun">{insight.peak.map((h) => `${h}h`).join(" e ")}</b>. Bom momento para criação profunda.
+          ⚡ Seus picos de energia costumam ser às <b className="text-brand">{insight.peak.map((h) => `${h}h`).join(" e ")}</b>. Bom momento para criação profunda.
         </p>
       )}
       {invalid && <p className="text-sm font-bold text-red-400">O fim precisa ser depois do início.</p>}
-      {warning && <p className="rounded-lg border border-sun/50 bg-sun-soft p-3 text-sm text-sun">⚠️ {warning}</p>}
+      {warning && <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">⚠️ {warning}</p>}
 
       {children}
 

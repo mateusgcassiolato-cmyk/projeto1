@@ -63,7 +63,7 @@ export function AntiBlockSheet({ open, onClose }: { open: boolean; onClose: () =
               className="flex w-full items-center justify-between rounded-xl bg-ink-700 px-4 py-3.5 text-left"
             >
               <span className="font-bold text-white">{t.title}</span>
-              {helpedCount(t.id) > 0 && <span className="text-xs font-bold text-sun">funcionou {helpedCount(t.id)}x</span>}
+              {helpedCount(t.id) > 0 && <span className="text-xs font-bold text-brand">funcionou {helpedCount(t.id)}x</span>}
             </button>
           ))}
         </div>

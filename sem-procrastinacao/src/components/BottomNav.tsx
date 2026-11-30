@@ -29,12 +29,12 @@ export function BottomNav() {
             <li key={href} className="flex-1">
               <Link
                 href={href}
-                className={`relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold ${on ? "text-sun" : "text-neutral-500"}`}
+                className={`relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold ${on ? "text-brand" : "text-neutral-500"}`}
               >
                 <Icon size={21} strokeWidth={on ? 2.6 : 2} />
                 {label}
                 {href === "/caixa/" && hydrated && inbox > 0 && (
-                  <span className="absolute right-[calc(50%-20px)] top-1.5 min-w-[18px] rounded-full bg-sun px-1 text-center text-[10px] font-extrabold leading-[18px] text-black">
+                  <span className="absolute right-[calc(50%-20px)] top-1.5 min-w-[18px] rounded-full bg-brand px-1 text-center text-[10px] font-bold leading-[18px] text-black">
                     {inbox}
                   </span>
                 )}

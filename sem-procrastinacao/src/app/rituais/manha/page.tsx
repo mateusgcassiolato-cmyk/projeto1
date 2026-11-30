@@ -62,14 +62,14 @@ function Manha() {
             {blocks.map((b) => (
               <li key={b.id} className="flex items-center gap-3 rounded-lg bg-ink-700 px-3 py-3">
                 <span className="h-8 w-1 rounded-full" style={{ background: BLOCK_TYPES[b.type].color }} />
-                <span className="w-24 font-mono text-xs text-neutral-400">{b.start}–{b.end}</span>
+                <span className="w-24 text-xs text-neutral-400">{b.start}–{b.end}</span>
                 <span className="flex-1 truncate font-bold text-white">{b.title}</span>
               </li>
             ))}
           </ul>
         )}
         {energy && energy <= 2 && blocks.some((b) => b.type === "criacao") && (
-          <p className="mt-4 rounded-lg border border-sun/50 bg-sun-soft p-3 text-sm text-sun">
+          <p className="mt-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">
             Energia baixa hoje. Considere encurtar o bloco de criação ou trocar por algo mais leve. Respeitar o ritmo também é produtividade.
           </p>
         )}

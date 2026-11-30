@@ -86,7 +86,7 @@ export function Scale({
         <button
           key={i}
           onClick={() => onChange(i + 1)}
-          className={`rounded-xl py-3 text-2xl transition active:scale-95 ${value === i + 1 ? "bg-sun" : "bg-ink-600"}`}
+          className={`rounded-xl py-3 text-2xl transition active:scale-95 ${value === i + 1 ? "bg-brand" : "bg-ink-600"}`}
         >
           {l}
         </button>
@@ -103,7 +103,7 @@ export function Toast({ msg, onDone }: { msg: string | null; onDone: () => void 
   }, [msg, onDone]);
   if (!msg) return null;
   return (
-    <div className="fixed inset-x-4 bottom-24 z-[60] mx-auto max-w-md animate-fade-in rounded-xl bg-sun px-4 py-3 text-center text-sm font-bold text-black shadow-lg">
+    <div className="fixed inset-x-4 bottom-24 z-[60] mx-auto max-w-md animate-fade-in rounded-xl bg-brand px-4 py-3 text-center text-sm font-bold text-black shadow-lg">
       {msg}
     </div>
   );
@@ -113,7 +113,7 @@ export function Stat({ label, value, sub }: { label: string; value: string; sub?
   return (
     <div className="card">
       <div className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">{label}</div>
-      <div className="mt-1 text-2xl font-extrabold text-white">{value}</div>
+      <div className="mt-1 text-2xl font-bold text-white">{value}</div>
       {sub && <div className="mt-0.5 text-xs text-neutral-500">{sub}</div>}
     </div>
   );

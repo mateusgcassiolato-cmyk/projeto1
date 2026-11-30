@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, Plus, Smartphone, Upload, X } from "lucide-react";
+import { ChevronRight, Download, Plus, Smartphone, Upload, X } from "lucide-react";
 import { Hydrated, PageHeader, Sheet, Toast } from "@/components/ui";
 import { useGoogle } from "@/components/useGoogle";
-import { snapshot, useStore, type Data } from "@/lib/store";
+import { useStore, type Data } from "@/lib/store";
+import { exportJson } from "@/lib/backup";
+import Link from "next/link";
 import { WEEKDAYS_LONG } from "@/lib/date";
 
 export default function AjustesPage() {
@@ -50,15 +52,6 @@ function Ajustes() {
     }
   };
 
-  const exportJson = () => {
-    const blob = new Blob([JSON.stringify({ app: "sem-procrastinacao", version: 1, savedAt: Date.now(), data: snapshot() }, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `sem-procrastinacao-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
-
   const importJson = async (f: File) => {
     try {
       const parsed = JSON.parse(await f.text());
@@ -102,8 +95,30 @@ function Ajustes() {
         </div>
         <div>
           <label className="label">Limite de criação profunda por dia: {st.maxDeepHoursPerDay}h</label>
-          <input type="range" min={1} max={8} value={st.maxDeepHoursPerDay} onChange={(e) => set({ maxDeepHoursPerDay: Number(e.target.value) })} className="w-full accent-[#FFE135]" />
+          <input type="range" min={1} max={8} value={st.maxDeepHoursPerDay} onChange={(e) => set({ maxDeepHoursPerDay: Number(e.target.value) })} className="w-full accent-[#22C55E]" />
         </div>
+        <div>
+          <label className="label">Meta semanal de foco profundo: {st.weeklyFocusGoalHours}h</label>
+          <input type="range" min={2} max={30} value={st.weeklyFocusGoalHours} onChange={(e) => set({ weeklyFocusGoalHours: Number(e.target.value) })} className="w-full accent-[#22C55E]" />
+        </div>
+        <label className="flex items-center justify-between">
+          <span className="text-sm font-semibold text-white">Sons e vibração ao concluir</span>
+          <input type="checkbox" checked={st.sounds} onChange={(e) => set({ sounds: e.target.checked })} className="h-5 w-5 accent-[#22C55E]" />
+        </label>
+      </section>
+
+      <section className="card divide-y divide-white/5 p-0">
+        {[
+          ["/habitos/", "🔥", "Hábitos diários"],
+          ["/conquistas/", "🏆", "Nível, conquistas e mural de vitórias"],
+          ["/diagnostico/", "🧭", "Diagnóstico e Dia Médio Perfeito"],
+        ].map(([href, e, t]) => (
+          <Link key={href} href={href} className="flex items-center gap-3 px-4 py-3.5">
+            <span className="text-lg">{e}</span>
+            <span className="flex-1 text-sm font-semibold text-white">{t}</span>
+            <ChevronRight size={16} className="text-neutral-600" />
+          </Link>
+        ))}
       </section>
 
       <section className="card">
@@ -125,14 +140,14 @@ function Ajustes() {
       <section className="card space-y-4">
         <div className="flex items-center justify-between">
           <p className="h2">Google Agenda e Drive</p>
-          <span className={`text-xs font-bold ${google.connected ? "text-sun" : "text-neutral-500"}`}>{google.connected ? "● conectado" : "○ desconectado"}</span>
+          <span className={`text-xs font-bold ${google.connected ? "text-brand" : "text-neutral-500"}`}>{google.connected ? "● conectado" : "○ desconectado"}</span>
         </div>
         <p className="muted">Seus blocos e lembretes dos rituais vão para o Google Agenda, e o backup fica numa pasta oculta do seu Google Drive. Sem servidor: tudo sai direto do seu celular para a sua conta.</p>
 
         <div>
           <label className="label">Client ID do Google</label>
-          <input className="input font-mono text-xs" value={st.googleClientId} onChange={(e) => set({ googleClientId: e.target.value.trim() })} placeholder="xxxxxxxx.apps.googleusercontent.com" />
-          <button onClick={() => setShowHelp((v) => !v)} className="mt-2 text-xs font-bold text-sun">{showHelp ? "Fechar instruções" : "Como conseguir o Client ID (10 min, uma vez só)"}</button>
+          <input className="input text-xs" value={st.googleClientId} onChange={(e) => set({ googleClientId: e.target.value.trim() })} placeholder="xxxxxxxx.apps.googleusercontent.com" />
+          <button onClick={() => setShowHelp((v) => !v)} className="mt-2 text-xs font-bold text-brand">{showHelp ? "Fechar instruções" : "Como conseguir o Client ID (10 min, uma vez só)"}</button>
         </div>
 
         {showHelp && (
@@ -141,7 +156,7 @@ function Ajustes() {
             <li>Em <b className="text-white">APIs e serviços → Biblioteca</b>, ative a <b className="text-white">Google Calendar API</b> e a <b className="text-white">Google Drive API</b>.</li>
             <li>Em <b className="text-white">Tela de consentimento OAuth</b>: tipo “Externo”, preencha nome e seu e-mail. Em <b className="text-white">Usuários de teste</b>, adicione seu próprio e-mail.</li>
             <li>Em <b className="text-white">Credenciais → Criar credenciais → ID do cliente OAuth</b>, escolha “Aplicativo da Web”.</li>
-            <li>Em <b className="text-white">Origens JavaScript autorizadas</b>, adicione: <code className="break-all rounded bg-black px-1.5 py-0.5 text-sun">{origin}</code></li>
+            <li>Em <b className="text-white">Origens JavaScript autorizadas</b>, adicione: <code className="break-all rounded bg-black px-1.5 py-0.5 text-brand">{origin}</code></li>
             <li>Copie o <b className="text-white">ID do cliente</b> e cole no campo acima.</li>
           </ol>
         )}
@@ -164,7 +179,7 @@ function Ajustes() {
             Restaurar do Drive
           </button>
         </div>
-        {google.busy && <p className="text-xs text-sun">{google.busy}</p>}
+        {google.busy && <p className="text-xs text-brand">{google.busy}</p>}
         <p className="text-xs text-neutral-500">
           {st.ritualsInCalendar && "Lembretes dos rituais já estão na sua agenda (o celular avisa nos horários). "}
           Último backup: {st.lastBackupAt ? new Date(st.lastBackupAt).toLocaleString("pt-BR") : "nunca"}. Com o Google conectado, o backup roda sozinho a cada encerramento do dia.

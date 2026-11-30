@@ -3,11 +3,14 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type {
+  Achievement,
+  ActiveFocus,
   AntiBlockUse,
   Block,
   DayReview,
   EnergyLog,
   FocusSession,
+  Habit,
   MorningCheck,
   Settings,
   Task,
@@ -15,7 +18,7 @@ import type {
   WeekPlan,
 } from "./types";
 import { DEFAULT_FOCUS_RITUAL, uid } from "./blocks";
-import { parseDate, toMin, weekDays } from "./date";
+import { fromMin, parseDate, toMin, weekDays } from "./date";
 
 export interface Data {
   blocks: Block[];
@@ -27,17 +30,41 @@ export interface Data {
   mornings: MorningCheck[];
   weekPlans: WeekPlan[];
   antiBlock: AntiBlockUse[];
+  habits: Habit[];
+  habitLog: Record<string, string[]>; // data → ids dos hábitos feitos
+  achievements: Achievement[];
+  activeFocus: ActiveFocus | null;
+  lastLevel: number;
   settings: Settings;
+}
+
+export interface Celebration {
+  emoji: string;
+  title: string;
+  sub?: string;
 }
 
 interface State extends Data {
   hydrated: boolean;
   setHydrated: () => void;
 
+  /* estado de interface (não salvo) */
+  focusDraft: { blockId?: string } | null;
+  focusVisible: boolean;
+  celebration: Celebration | null;
+  openFocus: (blockId?: string) => void;
+  setFocusVisible: (v: boolean) => void;
+  closeFocusDraft: () => void;
+  celebrate: (c: Celebration | null) => void;
+
   addBlock: (b: Omit<Block, "id" | "status">) => string;
   updateBlock: (id: string, patch: Partial<Block>) => void;
   deleteBlock: (id: string) => void;
   applyTemplateToWeek: (weekStart: string, overwrite: boolean) => number;
+  /** Desloca os blocos do dia que começam a partir de `fromMin`. */
+  shiftBlocks: (date: string, fromMin: number, delta: number, exceptId?: string) => void;
+  /** Muda o fim de um bloco e empurra os seguintes, se encostarem. */
+  extendBlock: (id: string, delta: number) => void;
 
   setTemplate: (t: TemplateBlock[]) => void;
   addTemplateBlock: (b: Omit<TemplateBlock, "id">) => void;
@@ -50,6 +77,15 @@ interface State extends Data {
   deleteTask: (id: string) => void;
   toggleTask: (id: string) => void;
 
+  addHabit: (h: Omit<Habit, "id" | "createdAt">) => void;
+  updateHabit: (id: string, patch: Partial<Habit>) => void;
+  deleteHabit: (id: string) => void;
+  toggleHabit: (id: string, date: string) => void;
+
+  startFocus: (f: ActiveFocus) => void;
+  updateActiveFocus: (patch: Partial<ActiveFocus>) => void;
+  clearActiveFocus: () => void;
+
   logEnergy: (level: number) => void;
   addFocus: (f: Omit<FocusSession, "id">) => void;
   saveDayReview: (r: DayReview) => void;
@@ -58,8 +94,11 @@ interface State extends Data {
   logAntiBlock: (technique: string) => string;
   rateAntiBlock: (id: string, helped: boolean) => void;
 
+  unlockAchievements: (ids: string[]) => void;
+  setLastLevel: (n: number) => void;
+
   updateSettings: (patch: Partial<Settings>) => void;
-  replaceAll: (d: Data) => void;
+  replaceAll: (d: Partial<Data>) => void;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -73,9 +112,11 @@ export const DEFAULT_SETTINGS: Settings = {
   maxDeepHoursPerDay: 4,
   ritualsInCalendar: false,
   diagnosisDone: false,
+  weeklyFocusGoalHours: 8,
+  sounds: true,
 };
 
-const empty: Data = {
+export const EMPTY_DATA: Data = {
   blocks: [],
   template: [],
   tasks: [],
@@ -85,17 +126,33 @@ const empty: Data = {
   mornings: [],
   weekPlans: [],
   antiBlock: [],
+  habits: [],
+  habitLog: {},
+  achievements: [],
+  activeFocus: null,
+  lastLevel: 1,
   settings: DEFAULT_SETTINGS,
 };
 
+const DATA_KEYS = Object.keys(EMPTY_DATA) as (keyof Data)[];
+
 const sortBlocks = (a: { start: string }, b: { start: string }) => toMin(a.start) - toMin(b.start);
+const clampMin = (m: number) => Math.max(0, Math.min(23 * 60 + 59, m));
 
 export const useStore = create<State>()(
   persist(
     (set, get) => ({
-      ...empty,
+      ...EMPTY_DATA,
       hydrated: false,
       setHydrated: () => set({ hydrated: true }),
+
+      focusDraft: null,
+      focusVisible: false,
+      celebration: null,
+      openFocus: (blockId) => (get().activeFocus ? set({ focusVisible: true }) : set({ focusDraft: { blockId }, focusVisible: true })),
+      setFocusVisible: (v) => set({ focusVisible: v }),
+      closeFocusDraft: () => set({ focusDraft: null, focusVisible: false }),
+      celebrate: (c) => set({ celebration: c }),
 
       addBlock: (b) => {
         const id = uid();
@@ -135,6 +192,27 @@ export const useStore = create<State>()(
         }));
         return created.length;
       },
+      shiftBlocks: (date, from, delta, exceptId) =>
+        set((s) => ({
+          blocks: s.blocks
+            .map((b) =>
+              b.date === date && b.id !== exceptId && toMin(b.start) >= from && b.status === "planejado"
+                ? { ...b, start: fromMin(clampMin(toMin(b.start) + delta)), end: fromMin(clampMin(toMin(b.end) + delta)) }
+                : b
+            )
+            .sort(sortBlocks),
+        })),
+      extendBlock: (id, delta) => {
+        const b = get().blocks.find((x) => x.id === id);
+        if (!b) return;
+        const oldEnd = toMin(b.end);
+        const newEnd = clampMin(Math.max(toMin(b.start) + 5, oldEnd + delta));
+        get().updateBlock(id, { end: fromMin(newEnd) });
+        if (delta > 0) {
+          const next = get().blocks.find((x) => x.date === b.date && x.id !== id && toMin(x.start) >= oldEnd);
+          if (next && toMin(next.start) < newEnd) get().shiftBlocks(b.date, oldEnd, newEnd - toMin(next.start), id);
+        }
+      },
 
       setTemplate: (template) => set({ template }),
       addTemplateBlock: (b) => set((s) => ({ template: [...s.template, { ...b, id: uid() }].sort(sortBlocks) })),
@@ -167,6 +245,20 @@ export const useStore = create<State>()(
           ),
         })),
 
+      addHabit: (h) => set((s) => ({ habits: [...s.habits, { ...h, id: uid(), createdAt: Date.now() }] })),
+      updateHabit: (id, patch) => set((s) => ({ habits: s.habits.map((h) => (h.id === id ? { ...h, ...patch } : h)) })),
+      deleteHabit: (id) => set((s) => ({ habits: s.habits.filter((h) => h.id !== id) })),
+      toggleHabit: (id, date) =>
+        set((s) => {
+          const day = s.habitLog[date] ?? [];
+          const next = day.includes(id) ? day.filter((x) => x !== id) : [...day, id];
+          return { habitLog: { ...s.habitLog, [date]: next } };
+        }),
+
+      startFocus: (f) => set({ activeFocus: f, focusDraft: null, focusVisible: true }),
+      updateActiveFocus: (patch) => set((s) => (s.activeFocus ? { activeFocus: { ...s.activeFocus, ...patch } } : {})),
+      clearActiveFocus: () => set({ activeFocus: null }),
+
       logEnergy: (level) => set((s) => ({ energy: [...s.energy, { id: uid(), ts: Date.now(), level }] })),
       addFocus: (f) => set((s) => ({ focus: [...s.focus, { ...f, id: uid() }] })),
       saveDayReview: (r) => set((s) => ({ dayReviews: [...s.dayReviews.filter((d) => d.date !== r.date), r] })),
@@ -179,17 +271,16 @@ export const useStore = create<State>()(
       },
       rateAntiBlock: (id, helped) => set((s) => ({ antiBlock: s.antiBlock.map((a) => (a.id === id ? { ...a, helped } : a)) })),
 
+      unlockAchievements: (ids) => set((s) => ({ achievements: [...s.achievements, ...ids.map((id) => ({ id, at: Date.now() }))] })),
+      setLastLevel: (n) => set({ lastLevel: n }),
+
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
-      replaceAll: (d) => set({ ...empty, ...d, settings: { ...DEFAULT_SETTINGS, ...d.settings } }),
+      replaceAll: (d) => set({ ...EMPTY_DATA, ...d, settings: { ...DEFAULT_SETTINGS, ...(d.settings ?? {}) } }),
     }),
     {
       name: "sem-procrastinacao-v1",
       version: 1,
-      partialize: (s) => {
-        const { hydrated, ...rest } = s;
-        void hydrated;
-        return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== "function")) as unknown as Data;
-      },
+      partialize: (s) => Object.fromEntries(DATA_KEYS.map((k) => [k, s[k]])) as unknown as Data,
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<Data>;
         return { ...current, ...p, settings: { ...DEFAULT_SETTINGS, ...(p.settings ?? {}) } };
@@ -202,16 +293,5 @@ export const useStore = create<State>()(
 /** Retira apenas os dados (sem funções), para backup/exportação. */
 export const snapshot = (): Data => {
   const s = useStore.getState();
-  return {
-    blocks: s.blocks,
-    template: s.template,
-    tasks: s.tasks,
-    energy: s.energy,
-    focus: s.focus,
-    dayReviews: s.dayReviews,
-    mornings: s.mornings,
-    weekPlans: s.weekPlans,
-    antiBlock: s.antiBlock,
-    settings: s.settings,
-  };
+  return Object.fromEntries(DATA_KEYS.map((k) => [k, s[k]])) as unknown as Data;
 };

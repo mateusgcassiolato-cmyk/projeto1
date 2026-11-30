@@ -106,7 +106,7 @@ function Semana() {
         <button onClick={() => goWeek(-1)} className="rounded-full bg-ink-700 p-2" aria-label="Semana anterior">
           <ChevronLeft size={18} />
         </button>
-        <button onClick={() => { setWeekStart(weekStartOf(today)); setDay(today); }} className="text-sm font-extrabold text-white">
+        <button onClick={() => { setWeekStart(weekStartOf(today)); setDay(today); }} className="text-sm font-bold text-white">
           {weekLabel}
         </button>
         <button onClick={() => goWeek(1)} className="rounded-full bg-ink-700 p-2" aria-label="Próxima semana">
@@ -120,9 +120,9 @@ function Semana() {
           const over = deepMinutesOnDay(s.blocks, d) > maxDeep;
           const on = d === day;
           return (
-            <button key={d} onClick={() => setDay(d)} className={`flex flex-col items-center rounded-lg py-2 ${on ? "bg-sun text-black" : d === today ? "bg-ink-600 text-white" : "bg-ink-800 text-neutral-400"}`}>
+            <button key={d} onClick={() => setDay(d)} className={`flex flex-col items-center rounded-lg py-2 ${on ? "bg-brand text-black" : d === today ? "bg-ink-600 text-white" : "bg-ink-800 text-neutral-400"}`}>
               <span className="text-[10px] font-bold uppercase">{WEEKDAYS_SHORT[parseDate(d).getDay()]}</span>
-              <span className="text-lg font-extrabold leading-tight">{parseDate(d).getDate()}</span>
+              <span className="text-lg font-bold leading-tight">{parseDate(d).getDate()}</span>
               <span className="mt-1 flex h-1.5 gap-0.5">
                 {bs.slice(0, 5).map((b) => (
                   <span key={b.id} className="h-1.5 w-1.5 rounded-full" style={{ background: on ? "#000" : BLOCK_TYPES[b.type].color }} />
@@ -157,7 +157,7 @@ function Semana() {
           <ol className="space-y-1 text-sm text-white">
             {plan.priorities.filter(Boolean).map((p, i) => (
               <li key={i}>
-                <b className="text-sun">{i + 1}.</b> {p}
+                <b className="text-brand">{i + 1}.</b> {p}
               </li>
             ))}
           </ol>
@@ -181,7 +181,7 @@ function Semana() {
       {!google.hasClientId && (
         <p className="-mt-2 mb-4 text-xs text-neutral-500">
           Para enviar ao Google Agenda, configure em{" "}
-          <Link href="/ajustes/" className="font-bold text-sun">
+          <Link href="/ajustes/" className="font-bold text-brand">
             Ajustes
           </Link>
           .
@@ -193,7 +193,7 @@ function Semana() {
         <span className="text-xs text-neutral-500">{formatHours(plannedMinutesOnDay(s.blocks, day))} planejado</span>
       </div>
       {deepMinutesOnDay(s.blocks, day) > maxDeep && (
-        <p className="mb-3 rounded-lg border border-sun/50 bg-sun-soft p-3 text-sm text-sun">
+        <p className="mb-3 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">
           ⚠️ {formatHours(deepMinutesOnDay(s.blocks, day))} de criação profunda neste dia. Acima do seu limite de {s.settings.maxDeepHoursPerDay}h.
         </p>
       )}
@@ -209,11 +209,11 @@ function Semana() {
                 <span className="w-1 shrink-0 rounded-full" style={{ background: t.color }} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs text-neutral-400">
+                    <span className="text-xs text-neutral-400">
                       {b.start}–{b.end} · {formatHours(durationMin(b.start, b.end))}
                     </span>
                     {b.status !== "planejado" && (
-                      <span className={`text-[10px] font-extrabold uppercase ${b.status === "feito" ? "text-sun" : "text-neutral-400"}`}>{b.status}</span>
+                      <span className={`text-[10px] font-bold uppercase ${b.status === "feito" ? "text-brand" : "text-neutral-400"}`}>{b.status}</span>
                     )}
                   </div>
                   <p className="truncate font-bold text-white">{b.title}</p>
@@ -267,7 +267,7 @@ function Semana() {
                     <button
                       key={st.id}
                       onClick={() => s.updateBlock(editing.id, { status: st.id })}
-                      className={`rounded-lg py-2 text-xs font-bold ${cur === st.id ? "bg-sun text-black" : "bg-ink-600 text-neutral-300"}`}
+                      className={`rounded-lg py-2 text-xs font-bold ${cur === st.id ? "bg-brand text-black" : "bg-ink-600 text-neutral-300"}`}
                     >
                       {st.label}
                     </button>
