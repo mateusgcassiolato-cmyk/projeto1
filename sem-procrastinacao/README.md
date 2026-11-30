@@ -27,7 +27,7 @@ Sistema pessoal de produtividade baseado na metodologia **Blocos do Tempo**, fei
 - **Modo dia ruim**: o encerramento tem uma versão de 30 segundos.
 - Constância flexível ("5 de 7 dias"): falhar um dia não zera nada.
 - Tarefas não feitas voltam para a caixa sem culpa.
-- Painel **"Antes vs. Agora"** com os seus dados reais.
+- XP, níveis, conquistas e mural de vitórias para ver o progresso.
 - O app aprende com o uso: seus picos de energia, as técnicas anti-bloqueio que funcionam para você, e sugere planejar menos quando você cumpre pouco.
 - Lembretes dos rituais vão para o Google Agenda, e o celular avisa nos horários.
 
