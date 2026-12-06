@@ -1,0 +1,369 @@
+{
+ "version": "0.4",
+ "title": "MatchClub — Header",
+ "type": "header",
+ "page_settings": {},
+ "content": [
+  {
+   "id": "1a2b3ca",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "full",
+    "flex_direction": "column",
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": true
+    },
+    "background_background": "classic",
+    "background_color": "rgba(246, 244, 239, 0.9)",
+    "border_border": "solid",
+    "border_width": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "1",
+     "left": "0",
+     "isLinked": false
+    },
+    "border_color": "#E0DED9",
+    "sticky": "top",
+    "sticky_on": [
+     "desktop",
+     "tablet",
+     "mobile"
+    ],
+    "sticky_effects_offset": 0,
+    "z_index": 99,
+    "_element_id": "topo",
+    "custom_css": "selector{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}"
+   },
+   "elements": [
+    {
+     "id": "1a2b3c9",
+     "elType": "container",
+     "isInner": false,
+     "settings": {
+      "content_width": "boxed",
+      "flex_direction": "row",
+      "boxed_width": {
+       "unit": "px",
+       "size": 1120,
+       "sizes": []
+      },
+      "flex_justify_content": "space-between",
+      "flex_align_items": "center",
+      "min_height": {
+       "unit": "px",
+       "size": 68,
+       "sizes": []
+      },
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "24",
+       "bottom": "0",
+       "left": "24",
+       "isLinked": false
+      },
+      "padding_mobile": {
+       "unit": "px",
+       "top": "0",
+       "right": "16",
+       "bottom": "0",
+       "left": "16",
+       "isLinked": false
+      }
+     },
+     "elements": [
+      {
+       "id": "1a2b3c0",
+       "elType": "widget",
+       "widgetType": "image",
+       "settings": {
+        "image": {
+         "url": "https://framerusercontent.com/images/FsoYkZD7d058MEEVdpJalcUx28.png",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "image_size": "full",
+        "align": "left",
+        "width": {
+         "unit": "px",
+         "size": 152,
+         "sizes": []
+        },
+        "link_to": "custom",
+        "link": {
+         "url": "#hero",
+         "is_external": "",
+         "nofollow": "",
+         "custom_attributes": ""
+        },
+        "_element_width": "auto"
+       },
+       "elements": []
+      },
+      {
+       "id": "1a2b3c5",
+       "elType": "widget",
+       "widgetType": "icon-list",
+       "settings": {
+        "icon_list": [
+         {
+          "_id": "1a2b3c1",
+          "text": "Recursos",
+          "selected_icon": {
+           "value": "",
+           "library": ""
+          },
+          "link": {
+           "url": "#recursos",
+           "is_external": "",
+           "nofollow": "",
+           "custom_attributes": ""
+          }
+         },
+         {
+          "_id": "1a2b3c2",
+          "text": "Na prática",
+          "selected_icon": {
+           "value": "",
+           "library": ""
+          },
+          "link": {
+           "url": "#na-pratica",
+           "is_external": "",
+           "nofollow": "",
+           "custom_attributes": ""
+          }
+         },
+         {
+          "_id": "1a2b3c3",
+          "text": "Planos",
+          "selected_icon": {
+           "value": "",
+           "library": ""
+          },
+          "link": {
+           "url": "#planos",
+           "is_external": "",
+           "nofollow": "",
+           "custom_attributes": ""
+          }
+         },
+         {
+          "_id": "1a2b3c4",
+          "text": "FAQ",
+          "selected_icon": {
+           "value": "",
+           "library": ""
+          },
+          "link": {
+           "url": "#faq",
+           "is_external": "",
+           "nofollow": "",
+           "custom_attributes": ""
+          }
+         }
+        ],
+        "icon_color": "#1C1917",
+        "text_color": "#57534E",
+        "icon_size": {
+         "unit": "px",
+         "size": 12,
+         "sizes": []
+        },
+        "text_indent": {
+         "unit": "px",
+         "size": 10,
+         "sizes": []
+        },
+        "space_between": {
+         "unit": "px",
+         "size": 28,
+         "sizes": []
+        },
+        "icon_typography_typography": "custom",
+        "icon_typography_font_family": "Inter",
+        "icon_typography_font_size": {
+         "unit": "px",
+         "size": 14,
+         "sizes": []
+        },
+        "icon_typography_font_weight": "500",
+        "icon_typography_line_height": {
+         "unit": "em",
+         "size": 1.45,
+         "sizes": []
+        },
+        "view": "inline",
+        "text_color_hover": "#1C1917",
+        "_element_width": "auto",
+        "hide_mobile": "hidden-mobile",
+        "hide_tablet": "hidden-tablet"
+       },
+       "elements": []
+      },
+      {
+       "id": "1a2b3c8",
+       "elType": "container",
+       "isInner": false,
+       "settings": {
+        "content_width": "full",
+        "flex_direction": "row",
+        "flex_align_items": "center",
+        "flex_justify_content": "flex-end",
+        "width": {
+         "unit": "px",
+         "size": 380,
+         "sizes": []
+        },
+        "width_mobile": {
+         "unit": "px",
+         "size": 210,
+         "sizes": []
+        },
+        "_flex_size": "none",
+        "flex_gap": {
+         "unit": "px",
+         "size": 10,
+         "column": "10",
+         "row": "10"
+        }
+       },
+       "elements": [
+        {
+         "id": "1a2b3c6",
+         "elType": "widget",
+         "widgetType": "button",
+         "settings": {
+          "text": "Portal do Sócio",
+          "link": {
+           "url": "https://matchpoint.otimazze.com.br/",
+           "is_external": "on",
+           "nofollow": "",
+           "custom_attributes": ""
+          },
+          "align": "left",
+          "border_radius": {
+           "unit": "px",
+           "top": "9999",
+           "right": "9999",
+           "bottom": "9999",
+           "left": "9999",
+           "isLinked": true
+          },
+          "text_padding": {
+           "unit": "px",
+           "top": "11",
+           "right": "20",
+           "bottom": "11",
+           "left": "20",
+           "isLinked": false
+          },
+          "typography_typography": "custom",
+          "typography_font_family": "Inter",
+          "typography_font_size": {
+           "unit": "px",
+           "size": 14,
+           "sizes": []
+          },
+          "typography_font_weight": "600",
+          "typography_line_height": {
+           "unit": "em",
+           "size": 1,
+           "sizes": []
+          },
+          "background_color": "#FFFFFF",
+          "button_text_color": "#1C1917",
+          "button_background_hover_color": "#EDE9E0",
+          "hover_color": "#1C1917",
+          "border_border": "solid",
+          "border_width": {
+           "unit": "px",
+           "top": "1",
+           "right": "1",
+           "bottom": "1",
+           "left": "1",
+           "isLinked": true
+          },
+          "border_color": "#E6E2D9",
+          "selected_icon": {
+           "value": "fas fa-sign-in-alt",
+           "library": "fa-solid"
+          },
+          "icon_align": "left",
+          "icon_indent": {
+           "unit": "px",
+           "size": 8,
+           "sizes": []
+          },
+          "_element_width": "auto",
+          "hide_mobile": "hidden-mobile"
+         },
+         "elements": []
+        },
+        {
+         "id": "1a2b3c7",
+         "elType": "widget",
+         "widgetType": "button",
+         "settings": {
+          "text": "Agendar demonstração",
+          "link": {
+           "url": "#contato",
+           "is_external": "",
+           "nofollow": "",
+           "custom_attributes": ""
+          },
+          "align": "left",
+          "border_radius": {
+           "unit": "px",
+           "top": "9999",
+           "right": "9999",
+           "bottom": "9999",
+           "left": "9999",
+           "isLinked": true
+          },
+          "text_padding": {
+           "unit": "px",
+           "top": "11",
+           "right": "20",
+           "bottom": "11",
+           "left": "20",
+           "isLinked": false
+          },
+          "typography_typography": "custom",
+          "typography_font_family": "Inter",
+          "typography_font_size": {
+           "unit": "px",
+           "size": 14,
+           "sizes": []
+          },
+          "typography_font_weight": "600",
+          "typography_line_height": {
+           "unit": "em",
+           "size": 1,
+           "sizes": []
+          },
+          "background_color": "#C8522C",
+          "button_text_color": "#FFFFFF",
+          "button_background_hover_color": "#B04522",
+          "hover_color": "#FFFFFF",
+          "_element_width": "auto"
+         },
+         "elements": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

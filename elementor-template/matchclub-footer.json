@@ -1,0 +1,495 @@
+{
+ "version": "0.4",
+ "title": "MatchClub — Footer",
+ "type": "footer",
+ "page_settings": {},
+ "content": [
+  {
+   "id": "1a2b47b",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1120,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "padding": {
+     "unit": "px",
+     "top": "56",
+     "right": "24",
+     "bottom": "48",
+     "left": "24",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "64",
+     "right": "20",
+     "bottom": "64",
+     "left": "20",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#1C1917",
+    "flex_gap": {
+     "unit": "px",
+     "size": 0,
+     "column": "0",
+     "row": "0"
+    },
+    "_element_id": "rodape"
+   },
+   "elements": [
+    {
+     "id": "1a2b479",
+     "elType": "container",
+     "isInner": false,
+     "settings": {
+      "content_width": "full",
+      "flex_direction": "row",
+      "flex_direction_mobile": "column",
+      "flex_justify_content": "space-between",
+      "flex_gap": {
+       "unit": "px",
+       "size": 40,
+       "column": "40",
+       "row": "40"
+      },
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "40",
+       "left": "0",
+       "isLinked": false
+      },
+      "border_border": "solid",
+      "border_width": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "1",
+       "left": "0",
+       "isLinked": false
+      },
+      "border_color": "rgba(246, 244, 239, 0.12)"
+     },
+     "elements": [
+      {
+       "id": "1a2b46b",
+       "elType": "container",
+       "isInner": false,
+       "settings": {
+        "content_width": "full",
+        "flex_direction": "column",
+        "width": {
+         "unit": "%",
+         "size": 40,
+         "sizes": []
+        },
+        "width_mobile": {
+         "unit": "%",
+         "size": 100,
+         "sizes": []
+        },
+        "flex_gap": {
+         "unit": "px",
+         "size": 0,
+         "column": "0",
+         "row": "0"
+        }
+       },
+       "elements": [
+        {
+         "id": "1a2b469",
+         "elType": "widget",
+         "widgetType": "image",
+         "settings": {
+          "image": {
+           "url": "https://framerusercontent.com/images/FsoYkZD7d058MEEVdpJalcUx28.png",
+           "id": "",
+           "alt": "",
+           "source": "library"
+          },
+          "image_size": "full",
+          "align": "left",
+          "width": {
+           "unit": "px",
+           "size": 162,
+           "sizes": []
+          },
+          "custom_css": "selector img{filter:brightness(0) invert(93%) sepia(12%) saturate(420%) hue-rotate(5deg);}",
+          "_margin": {
+           "unit": "px",
+           "top": "0",
+           "right": "0",
+           "bottom": "18",
+           "left": "0",
+           "isLinked": false
+          }
+         },
+         "elements": []
+        },
+        {
+         "id": "1a2b46a",
+         "elType": "widget",
+         "widgetType": "text-editor",
+         "settings": {
+          "editor": "<p>Sistema de gestão para clubes de tênis.<br>Um sistema by Otimazze.</p>",
+          "text_color": "rgba(246, 244, 239, 0.7)",
+          "align": "left",
+          "typography_typography": "custom",
+          "typography_font_family": "Inter",
+          "typography_font_size": {
+           "unit": "px",
+           "size": 14,
+           "sizes": []
+          },
+          "typography_font_weight": "400",
+          "typography_line_height": {
+           "unit": "em",
+           "size": 1.55,
+           "sizes": []
+          }
+         },
+         "elements": []
+        }
+       ]
+      },
+      {
+       "id": "1a2b478",
+       "elType": "container",
+       "isInner": false,
+       "settings": {
+        "content_width": "full",
+        "flex_direction": "column",
+        "width": {
+         "unit": "px",
+         "size": 200,
+         "sizes": []
+        },
+        "width_mobile": {
+         "unit": "%",
+         "size": 100,
+         "sizes": []
+        },
+        "_flex_size": "none",
+        "flex_gap": {
+         "unit": "px",
+         "size": 48,
+         "column": "48",
+         "row": "48"
+        },
+        "flex_direction_mobile": "row"
+       },
+       "elements": [
+        {
+         "id": "1a2b472",
+         "elType": "container",
+         "isInner": false,
+         "settings": {
+          "content_width": "full",
+          "flex_direction": "column",
+          "flex_gap": {
+           "unit": "px",
+           "size": 0,
+           "column": "0",
+           "row": "0"
+          }
+         },
+         "elements": [
+          {
+           "id": "1a2b46c",
+           "elType": "widget",
+           "widgetType": "heading",
+           "settings": {
+            "title": "Produto",
+            "header_size": "p",
+            "title_color": "#F6F4EF",
+            "align": "left",
+            "typography_typography": "custom",
+            "typography_font_family": "Outfit",
+            "typography_font_size": {
+             "unit": "px",
+             "size": 14,
+             "sizes": []
+            },
+            "typography_font_weight": "600",
+            "typography_line_height": {
+             "unit": "em",
+             "size": 1.2,
+             "sizes": []
+            },
+            "_margin": {
+             "unit": "px",
+             "top": "0",
+             "right": "0",
+             "bottom": "14",
+             "left": "0",
+             "isLinked": false
+            }
+           },
+           "elements": []
+          },
+          {
+           "id": "1a2b471",
+           "elType": "widget",
+           "widgetType": "icon-list",
+           "settings": {
+            "icon_list": [
+             {
+              "_id": "1a2b46d",
+              "text": "Recursos",
+              "selected_icon": {
+               "value": "",
+               "library": ""
+              },
+              "link": {
+               "url": "#recursos",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             {
+              "_id": "1a2b46e",
+              "text": "Na prática",
+              "selected_icon": {
+               "value": "",
+               "library": ""
+              },
+              "link": {
+               "url": "#na-pratica",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             {
+              "_id": "1a2b46f",
+              "text": "Planos",
+              "selected_icon": {
+               "value": "",
+               "library": ""
+              },
+              "link": {
+               "url": "#planos",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             {
+              "_id": "1a2b470",
+              "text": "FAQ",
+              "selected_icon": {
+               "value": "",
+               "library": ""
+              },
+              "link": {
+               "url": "#faq",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             }
+            ],
+            "icon_color": "#1C1917",
+            "text_color": "rgba(246, 244, 239, 0.7)",
+            "icon_size": {
+             "unit": "px",
+             "size": 12,
+             "sizes": []
+            },
+            "text_indent": {
+             "unit": "px",
+             "size": 10,
+             "sizes": []
+            },
+            "space_between": {
+             "unit": "px",
+             "size": 12,
+             "sizes": []
+            },
+            "icon_typography_typography": "custom",
+            "icon_typography_font_family": "Inter",
+            "icon_typography_font_size": {
+             "unit": "px",
+             "size": 14,
+             "sizes": []
+            },
+            "icon_typography_font_weight": "400",
+            "icon_typography_line_height": {
+             "unit": "em",
+             "size": 1.45,
+             "sizes": []
+            },
+            "text_color_hover": "#F6F4EF"
+           },
+           "elements": []
+          }
+         ]
+        },
+        {
+         "id": "1a2b477",
+         "elType": "container",
+         "isInner": false,
+         "settings": {
+          "content_width": "full",
+          "flex_direction": "column",
+          "flex_gap": {
+           "unit": "px",
+           "size": 0,
+           "column": "0",
+           "row": "0"
+          }
+         },
+         "elements": [
+          {
+           "id": "1a2b473",
+           "elType": "widget",
+           "widgetType": "heading",
+           "settings": {
+            "title": "Sistema",
+            "header_size": "p",
+            "title_color": "#F6F4EF",
+            "align": "left",
+            "typography_typography": "custom",
+            "typography_font_family": "Outfit",
+            "typography_font_size": {
+             "unit": "px",
+             "size": 14,
+             "sizes": []
+            },
+            "typography_font_weight": "600",
+            "typography_line_height": {
+             "unit": "em",
+             "size": 1.2,
+             "sizes": []
+            },
+            "_margin": {
+             "unit": "px",
+             "top": "0",
+             "right": "0",
+             "bottom": "14",
+             "left": "0",
+             "isLinked": false
+            }
+           },
+           "elements": []
+          },
+          {
+           "id": "1a2b476",
+           "elType": "widget",
+           "widgetType": "icon-list",
+           "settings": {
+            "icon_list": [
+             {
+              "_id": "1a2b474",
+              "text": "Portal do Sócio",
+              "selected_icon": {
+               "value": "",
+               "library": ""
+              },
+              "link": {
+               "url": "https://matchpoint.otimazze.com.br/",
+               "is_external": "on",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             {
+              "_id": "1a2b475",
+              "text": "Agendar demo",
+              "selected_icon": {
+               "value": "",
+               "library": ""
+              },
+              "link": {
+               "url": "#contato",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             }
+            ],
+            "icon_color": "#1C1917",
+            "text_color": "rgba(246, 244, 239, 0.7)",
+            "icon_size": {
+             "unit": "px",
+             "size": 12,
+             "sizes": []
+            },
+            "text_indent": {
+             "unit": "px",
+             "size": 10,
+             "sizes": []
+            },
+            "space_between": {
+             "unit": "px",
+             "size": 12,
+             "sizes": []
+            },
+            "icon_typography_typography": "custom",
+            "icon_typography_font_family": "Inter",
+            "icon_typography_font_size": {
+             "unit": "px",
+             "size": 14,
+             "sizes": []
+            },
+            "icon_typography_font_weight": "400",
+            "icon_typography_line_height": {
+             "unit": "em",
+             "size": 1.45,
+             "sizes": []
+            },
+            "text_color_hover": "#F6F4EF"
+           },
+           "elements": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "1a2b47a",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "© SINCE 2026 MatchClub — Sistema de gestão para clubes de tênis.",
+      "header_size": "p",
+      "title_color": "rgba(246, 244, 239, 0.55)",
+      "align": "left",
+      "typography_typography": "custom",
+      "typography_font_family": "JetBrains Mono",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 12,
+       "sizes": []
+      },
+      "typography_font_weight": "400",
+      "typography_line_height": {
+       "unit": "em",
+       "size": 1.2,
+       "sizes": []
+      },
+      "_margin": {
+       "unit": "px",
+       "top": "32",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": []
+    }
+   ]
+  }
+ ]
+}
