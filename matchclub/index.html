@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MatchClub: sistema de gestão para clubes de tênis</title>
+<meta name="description" content="Controle quadras de saibro, aulas, reposições, chaves triangulares, bistrô e Pix em uma plataforma feita para o tênis.">
+<meta name="theme-color" content="#A83F1D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23d9e84a'/%3E%3Cpath d='M5 6c7 5 7 15 0 20M27 6c-7 5-7 15 0 20' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Outfit;src:url(assets/outfit.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:Inter;src:url(assets/inter.woff2) format("woff2");font-weight:400 700;font-display:swap}
+
+:root{
+  --saibro:#C8522C; --saibro-fundo:#A83F1D; --saibro-claro:#E9A98E;
+  --verde:#0B3B2C; --verde-2:#114b39;
+  --cal:#F6F4EF; --areia:#EDE9E0; --linha:#E0DACD;
+  --tinta:#1C1917; --texto:#57534E; --bola:#D9E84A;
+  --titulo:Outfit,system-ui,sans-serif; --corpo:Inter,system-ui,sans-serif;
+  --raio:18px; --sai:cubic-bezier(.2,.8,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cal);color:var(--texto);font:400 1.0625rem/1.6 var(--corpo);overflow-x:clip}
+img,svg,canvas{display:block;max-width:100%}
+img{height:auto}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}
+ul{list-style:none}
+h1,h2,h3{font-family:var(--titulo);color:var(--tinta);text-wrap:balance;letter-spacing:-.025em;line-height:1.1}
+h2{font-size:clamp(2rem,4.2vw,3.25rem);font-weight:700}
+h3{font-size:1.3rem;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+p{text-wrap:pretty}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--saibro);outline-offset:3px;border-radius:6px}
+.escuro :focus-visible,.topo:not(.solto) :focus-visible{outline-color:var(--bola)}
+.w{width:min(1180px,100% - 40px);margin-inline:auto}
+.sec{padding-block:clamp(76px,10vw,136px)}
+.rotulo{color:#B04522;font:600 1rem/1.4 var(--titulo);margin-bottom:12px}
+.cab{max-width:680px;margin-bottom:clamp(36px,5vw,60px)}
+.cab p:last-child:not(.rotulo){margin-top:18px;font-size:1.125rem;max-width:52ch}
+.pular{position:absolute;left:-999px;top:8px;z-index:100;background:#fff;padding:10px 16px;border-radius:8px}
+.pular:focus{left:12px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:12px 26px;border:0;border-radius:99px;background:var(--saibro-fundo);color:#fff;font:600 1rem/1.2 var(--corpo);text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .25s var(--sai),background .2s,box-shadow .25s}
+.btn:hover{background:#8f3416;transform:translateY(-2px);box-shadow:0 10px 24px -10px rgba(143,52,22,.7)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.claro{background:var(--cal);color:var(--tinta)}
+.btn.claro:hover{background:#fff;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.btn.vaz{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.vaz:hover{background:rgba(255,255,255,.12)}
+.btn.peq{min-height:44px;padding:9px 20px;font-size:.9375rem}
+
+/* Menu */
+.topo{position:fixed;inset:0 0 auto;z-index:50;color:#fff;transition:background .3s,color .3s,box-shadow .3s}
+.topo .w{display:flex;align-items:center;gap:32px;height:76px}
+.logo{position:relative;display:block;width:158px;flex:none}
+.logo img{width:100%;transition:opacity .3s}
+.logo img+img{position:absolute;inset:0;opacity:0}
+.topo nav{display:flex;align-items:center;gap:6px;flex:1}
+.topo nav a:not(.btn){padding:10px 14px;text-decoration:none;font-weight:500;font-size:.9688rem;background:linear-gradient(currentColor,currentColor) 14px 78%/0 2px no-repeat;transition:background-size .3s var(--sai)}
+.topo nav a:not(.btn):hover,.topo nav a.ativo{background-size:calc(100% - 28px) 2px}
+.topo nav .fim{margin-left:auto}
+.solto{background:var(--cal);color:var(--tinta);box-shadow:0 1px 0 var(--linha)}
+.solto .logo img{opacity:0}.solto .logo img+img{opacity:1}
+.topo:not(.solto) .btn{background:var(--cal);color:var(--tinta)}
+.menu{display:none;margin-left:auto;width:48px;height:48px;border:0;background:none;cursor:pointer;position:relative}
+.menu i{position:absolute;left:12px;right:12px;height:2px;background:currentColor;transition:transform .3s var(--sai),top .3s var(--sai)}
+.menu i:first-child{top:19px}.menu i:last-child{top:28px}
+.menu[aria-expanded=true] i{top:23px;transform:rotate(45deg)}
+.menu[aria-expanded=true] i:last-child{transform:rotate(-45deg)}
+
+/* Topo: a quadra */
+.heroi{position:relative;background:var(--saibro-fundo);color:#fff;overflow:hidden;isolation:isolate}
+#saibro{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.heroi .w{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;min-height:min(860px,100svh);padding-block:120px 190px;align-items:center}
+.heroi h1{color:#fff;font-size:clamp(2.6rem,5.6vw,4.75rem);font-weight:700;line-height:1.02;letter-spacing:-.035em}
+.heroi .rotulo{color:#fff;margin-bottom:20px}
+.heroi .txt{margin-top:24px;max-width:50ch;font-size:1.1563rem}
+.acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.nota{margin-top:20px;font-size:.9688rem}
+.quadra{position:relative;align-self:stretch;min-height:320px;cursor:crosshair;touch-action:manipulation}
+.placar{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:14px;background:var(--verde);border-radius:14px;padding:8px 8px 8px 18px;font-size:.9063rem;line-height:1.3;cursor:default}
+.placar b{font:700 1.6rem/1 var(--titulo);color:var(--bola);font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.placar button{width:44px;height:44px;border:0;border-radius:10px;background:var(--verde-2);color:#fff;cursor:pointer;display:grid;place-items:center}
+.placar button:hover{background:#1a5f49}
+
+/* Tela + números */
+.numeros{background:var(--verde);color:#fff;border-top:7px solid var(--cal);padding-bottom:clamp(60px,7vw,92px)}
+.tela{position:relative;z-index:2;margin-top:-130px;perspective:1400px}
+.tela img{width:100%;border:10px solid #fff;border-radius:26px;background:#fff;box-shadow:0 40px 80px -30px rgba(0,0,0,.65);transform-origin:50% 100%;transform:rotateX(var(--rx,0deg)) scale(var(--sc,1))}
+.numeros dl{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(52px,6vw,80px)}
+.numeros dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:4px 24px;border-left:2px solid rgba(246,244,239,.35)}
+.numeros dd{font:700 clamp(2.6rem,5vw,4rem)/1 var(--titulo);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.numeros dt{margin-top:10px;color:#cfddd6}
+
+/* Problemas: peças que se encaixam */
+.pecas{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+.peca{background:#fff;padding:clamp(26px,3.4vw,42px);transition:transform 1s var(--sai) var(--d,0s)}
+.peca:nth-child(1){border-radius:var(--raio) 0 0 0}.peca:nth-child(2){border-radius:0 var(--raio) 0 0}
+.peca:nth-child(3){border-radius:0 0 0 var(--raio)}.peca:nth-child(4){border-radius:0 0 var(--raio) 0}
+.js .pecas:not(.on) .peca:nth-child(1){transform:translate(-14px,-10px) rotate(-3.5deg)}
+.js .pecas:not(.on) .peca:nth-child(2){transform:translate(20px,18px) rotate(2.8deg)}
+.js .pecas:not(.on) .peca:nth-child(3){transform:translate(10px,26px) rotate(2.2deg)}
+.js .pecas:not(.on) .peca:nth-child(4){transform:translate(-8px,38px) rotate(-3deg)}
+.peca:nth-child(2){--d:.08s}.peca:nth-child(3){--d:.16s}.peca:nth-child(4){--d:.24s}
+.ic{width:34px;height:34px;fill:none;stroke:var(--saibro);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:22px}
+.peca p,.mod p{margin-top:10px;max-width:48ch}
+
+/* Módulos */
+.modulos{background:var(--areia)}
+.mods{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid #fff;background:#fff;gap:2px}
+.mod{position:relative;background:var(--areia);padding:34px 30px 38px;overflow:hidden;isolation:isolate;transition:color .3s}
+.mod::before{content:"";position:absolute;z-index:-1;left:var(--mx,50%);top:var(--my,50%);width:1100px;height:1100px;margin:-550px;border-radius:50%;background:var(--saibro-fundo);transform:scale(0);transition:transform .55s var(--sai)}
+.mod h3,.mod .ic{transition:color .3s,stroke .3s,transform .5s var(--sai)}
+@media(hover:hover){
+  .mod:hover{color:#fff}.mod:hover::before{transform:scale(1)}
+  .mod:hover h3{color:#fff}.mod:hover .ic{stroke:var(--bola);transform:translateY(-4px) rotate(-6deg)}
+}
+
+/* Telas */
+.abas{display:flex;gap:4px;margin-bottom:28px;border-bottom:2px solid var(--linha)}
+.abas button{border:0;background:none;padding:14px 20px;font:600 1.0625rem/1.3 var(--titulo);cursor:pointer;color:var(--texto);position:relative}
+.abas button::after{content:"";position:absolute;inset:auto 0 -2px;height:4px;background:var(--saibro);transform:scaleX(0);transition:transform .35s var(--sai)}
+.abas button:hover{color:var(--tinta)}
+.abas [aria-selected=true]{color:#B04522}.abas [aria-selected=true]::after{transform:none}
+.painel{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,4vw,56px);align-items:center}
+.painel+.painel{margin-top:48px}
+.js .painel+.painel{margin-top:0}
+.painel[hidden]{display:none}
+.painel h3{font-size:clamp(1.5rem,2.5vw,2rem);font-weight:700}
+.painel p{margin-top:16px}
+.zoom{display:block;width:100%;padding:0;border:1px solid var(--linha);border-radius:14px;overflow:hidden;background:#fff;cursor:zoom-in;box-shadow:0 30px 60px -34px rgba(28,25,23,.5)}
+.zoom img{width:100%;transition:transform .8s var(--sai)}
+.zoom:hover img{transform:scale(1.025)}
+.js .painel.entra>div{animation:entra .5s var(--sai)}
+.js .painel.entra .zoom{animation:entra .7s var(--sai)}
+@keyframes entra{from{opacity:0;transform:translateX(36px)}}
+dialog{border:0;padding:0;background:none;width:min(1636px,96vw);max-width:none;max-height:94vh;overflow:auto}
+dialog::backdrop{background:rgba(11,59,44,.92)}
+dialog img{width:100%;border-radius:12px}
+dialog button{position:sticky;left:100%;top:8px;margin:0 8px -52px 0;z-index:2;display:flex}
+dialog .rola{overflow:auto}
+
+/* Passos */
+.passos{background:#fff}
+.voo{position:relative;height:130px;margin-bottom:18px}
+.voo svg{width:100%;height:100%;overflow:visible}
+.voo path{fill:none;stroke:var(--saibro-claro);stroke-width:2.5;stroke-dasharray:3 9;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.voo i{position:absolute;left:0;top:0;width:26px;height:26px;margin:-26px 0 0 -13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0f98a,var(--bola) 55%,#b3c22c);will-change:transform}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,52px)}
+.passo{border-top:5px solid var(--areia);padding-top:22px;transition:border-color .4s}
+.passo.on{border-color:var(--saibro)}
+.passo b{font:700 3rem/1 var(--titulo);color:var(--saibro);letter-spacing:-.03em}
+.passo h3{margin-top:14px}.passo p{margin-top:8px}
+
+/* Planos */
+.planos3{display:grid;grid-template-columns:1fr 1.12fr 1fr}
+.plano{display:flex;flex-direction:column;background:#fff;border:1px solid var(--linha);padding:34px 32px;transition:transform .4s var(--sai)}
+.plano:not(.dest){margin-block:44px}
+.plano:first-child{border-radius:var(--raio) 0 0 var(--raio);border-right:0}
+.plano:last-child{border-radius:0 var(--raio) var(--raio) 0;border-left:0}
+.plano:hover{transform:translateY(-6px)}
+.plano h3{font-size:1.7rem;font-weight:700}
+.plano .quem{font-size:.9688rem;margin-top:4px}
+.preco{margin:22px 0 24px;font:700 3.1rem/1 var(--titulo);color:var(--tinta);letter-spacing:-.035em;white-space:nowrap}
+.preco small{font:400 1rem var(--corpo);letter-spacing:0;color:var(--texto)}
+.plano ul{display:grid;gap:11px;margin-bottom:30px}
+.plano li{position:relative;padding-left:30px;line-height:1.45}
+.plano li::before{content:"";position:absolute;left:3px;top:.32em;width:13px;height:7px;border:solid var(--saibro);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg)}
+.plano li.breve{padding:0;font-weight:600;color:#B04522}.plano li.breve::before{display:none}
+.plano .btn{margin-top:auto}
+.plano:not(.dest) .btn{background:none;color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta)}
+.plano:not(.dest) .btn:hover{background:var(--tinta);color:#fff}
+.dest{position:relative;background:var(--verde);color:#dbe6e0;border:0;border-radius:var(--raio);padding-block:50px 46px;box-shadow:0 40px 70px -36px rgba(11,59,44,.9);z-index:1}
+.dest h3,.dest .preco{color:#fff}.dest .preco small{color:#cfddd6}
+.dest .quem{color:var(--bola);font-weight:600}
+.dest li::before{border-color:var(--bola)}
+.dest .btn{background:var(--saibro-fundo)}
+
+/* FAQ */
+.faq{background:var(--areia)}
+.faq .w{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:start}
+.faq .cab{margin:0;position:sticky;top:110px}
+.faq details{border-bottom:2px solid #d6cfbf}
+.faq details:first-child{border-top:2px solid #d6cfbf}
+.faq summary{display:flex;gap:20px;justify-content:space-between;align-items:center;padding:22px 4px;font:600 1.1875rem/1.35 var(--titulo);color:var(--tinta);cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{color:#B04522}
+.faq summary i{flex:none;position:relative;width:26px;height:26px;border-radius:50%;background:var(--bola);transition:transform .45s var(--sai)}
+.faq summary i::before,.faq summary i::after{content:"";position:absolute;left:7px;right:7px;top:12px;height:2px;background:var(--tinta);transition:transform .45s var(--sai)}
+.faq summary i::after{transform:rotate(90deg)}
+.faq [open] summary i{transform:rotate(180deg)}.faq [open] summary i::after{transform:none}
+.faq details p{padding:0 48px 26px 4px;max-width:64ch}
+@supports(interpolate-size:allow-keywords){
+  .faq details{interpolate-size:allow-keywords}
+  .faq details::details-content{height:0;overflow:clip;transition:height .4s var(--sai),content-visibility .4s allow-discrete}
+  .faq details[open]::details-content{height:auto}
+}
+
+/* Contato */
+.contato{position:relative;background:var(--verde);color:#dbe6e0;isolation:isolate;overflow:hidden}
+#poeira{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.contato .w{display:grid;grid-template-columns:1fr minmax(0,500px);gap:clamp(36px,6vw,90px);align-items:center}
+.contato h2{color:#fff}.contato .rotulo{color:var(--saibro-claro)}
+.contato .txt{margin:20px 0 30px;font-size:1.125rem;max-width:46ch}
+form{background:#fff;color:var(--texto);border-radius:var(--raio);padding:clamp(24px,3.4vw,38px);display:grid;gap:16px}
+form h3{font-size:1.5rem}
+label{display:grid;gap:6px;font-weight:500;font-size:.9688rem;color:var(--tinta)}
+input{width:100%;min-height:50px;padding:11px 15px;border:1.5px solid #c9c2b3;border-radius:10px;background:var(--cal);font-size:1rem;transition:border-color .2s,background .2s}
+input::placeholder{color:#78716C}
+input:focus{outline:0;border-color:var(--saibro);background:#fff;box-shadow:0 0 0 3px rgba(200,82,44,.22)}
+input[aria-invalid=true]{border-color:#b3261e}
+.erro{color:#b3261e;font-size:.9063rem;font-weight:400}.erro:empty{display:none}
+#aviso:empty{display:none}
+form .btn{width:100%}
+
+footer{background:var(--tinta);color:#c9c4bd;padding-block:60px 30px;font-size:.9688rem}
+footer .g{display:flex;flex-wrap:wrap;gap:40px 90px}
+footer .g>div:first-child{flex:1 1 280px}
+footer .logo{margin-bottom:18px}
+footer h3{color:#fff;font-size:1.0625rem;margin-bottom:8px}
+footer li a{display:inline-block;padding:6px 0;text-decoration:none}
+footer li a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.fim2{margin-top:44px;padding-top:24px;border-top:1px solid #44403C;font-size:.9063rem}
+
+@media(max-width:960px){
+  .menu{display:block}
+  .topo nav{position:absolute;inset:76px 0 auto;flex-direction:column;align-items:stretch;background:var(--cal);color:var(--tinta);padding:12px 20px 26px;box-shadow:0 24px 40px -20px rgba(0,0,0,.4);visibility:hidden;opacity:0;transform:translateY(-10px);transition:.25s}
+  .topo nav a:not(.btn){padding:14px 4px;font-size:1.125rem;background:none}
+  .topo nav .fim{margin:0}
+  .topo:not(.solto) nav .btn,.topo nav .btn{background:var(--saibro-fundo);color:#fff;margin-top:10px}
+  .aberto{background:var(--cal);color:var(--tinta)}
+  .aberto .logo img{opacity:0}.aberto .logo img+img{opacity:1}
+  .aberto nav{visibility:visible;opacity:1;transform:none}
+  .heroi .w{grid-template-columns:minmax(0,1fr);padding-block:116px 130px;gap:26px;min-height:0}
+  .quadra{min-height:330px}
+  .tela{margin-top:-80px}
+  .tela img{border-width:6px;border-radius:18px}
+  .numeros dl{grid-template-columns:1fr 1fr;row-gap:36px}
+  .numeros dl div{padding:2px 16px}
+  .mods{grid-template-columns:1fr 1fr}
+  .painel,.faq .w,.contato .w{grid-template-columns:minmax(0,1fr)}
+  .faq .cab{position:static}
+  .planos3{grid-template-columns:minmax(0,1fr);gap:18px;max-width:520px;margin-inline:auto}
+  .plano,.plano:first-child,.plano:last-child{border:1px solid var(--linha);border-radius:var(--raio)}
+  .plano:not(.dest){margin-block:0}
+  .plano.dest{border:0}
+}
+@media(max-width:680px){
+  .pecas,.mods,.tres{grid-template-columns:minmax(0,1fr)}
+  .peca:nth-child(n){border-radius:0}.peca:first-child{border-radius:var(--raio) var(--raio) 0 0}.peca:last-child{border-radius:0 0 var(--raio) var(--raio)}
+  .voo{display:none}
+  .abas button{flex:1;padding:12px 4px;font-size:.9688rem}
+  .acoes .btn{flex:1 1 100%}
+  dialog .rola img{width:1100px;max-width:none}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+  <div class="w">
+    <a class="logo" href="#hero" aria-label="MatchClub, início"><img src="assets/logo-claro.webp" width="600" height="93" alt=""><img src="assets/logo-escuro.webp" width="600" height="94" alt=""></a>
+    <button class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button>
+    <nav id="nav" aria-label="Principal">
+      <a href="#recursos">Recursos</a><a href="#na-pratica">Na prática</a><a href="#planos">Planos</a><a href="#faq">FAQ</a>
+      <a class="fim" href="https://matchpoint.otimazze.com.br/">Portal do Sócio</a>
+      <a class="btn peq" href="#contato">Agendar demonstração</a>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo">
+<section class="heroi escuro" id="hero">
+  <canvas id="saibro" aria-hidden="true"></canvas>
+  <div class="w">
+    <div>
+      <p class="rotulo">Sistema de gestão para clubes de tênis</p>
+      <h1>Toda a gestão do seu clube de tênis em um só lugar.</h1>
+      <p class="txt">Chega de planilhas, cadernos na recepção e grupos de WhatsApp sem fim. Controle quadras de saibro, aulas, reposições, chaves triangulares, bistrô e Pix em uma plataforma feita para o tênis.</p>
+      <div class="acoes"><a class="btn claro" href="#contato">Agendar demonstração</a><a class="btn vaz" href="#na-pratica">Ver o sistema por dentro</a></div>
+      <p class="nota">Implantação assistida em 48h</p>
+    </div>
+    <div class="quadra" id="quadra">
+      <div class="placar"><span>Toque na quadra<br>para devolver</span><b id="trocas">0</b>
+        <button id="pausa" type="button" aria-label="Pausar animação"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2h3.5v12H3zM9.500 2H13v12H9.500z"/></svg></button></div>
+    </div>
+  </div>
+</section>
+
+<section class="numeros escuro" aria-label="Resultados">
+  <div class="w">
+    <div class="tela"><img src="assets/login.webp" width="1600" height="786" alt="Tela de entrada do Portal do Sócio no MatchClub"></div>
+    <dl>
+      <div><dt>Clubes de tênis gerenciados</dt><dd data-n="15" data-s="+">15+</dd></div>
+      <div><dt>Reservas de quadra por mês</dt><dd data-n="250" data-p="+">+250</dd></div>
+      <div><dt>Economizadas por semana</dt><dd data-n="12" data-s="h">12h</dd></div>
+      <div><dt>Menos inadimplência em 90 dias</dt><dd data-n="60" data-s="%">60%</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="w">
+    <div class="cab"><p class="rotulo">O cenário atual</p><h2>Gerir um clube de tênis não deveria ser um quebra-cabeça.</h2></div>
+    <div class="pecas" data-ver>
+      <article class="peca"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 13l4 4M14 13l-4 4"/></svg><h3>Conflitos de horário e reservas duplicadas</h3><p>Dois sócios no mesmo horário da Quadra 1, bloqueios de chuva avisados tarde demais e recepção sobrecarregada no WhatsApp.</p></article>
+      <article class="peca"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"/></svg><h3>Planilhas e cadernos que nunca batem</h3><p>Agenda em um lugar, controle de aulas no caderno do professor e comandas do bistrô anotadas no papel.</p></article>
+      <article class="peca"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-4L3 9.500M3 4v5.500h5.500M4 13a8 8 0 0 0 14.500 4l2.500-2.500M21 20v-5.500h-5.500"/></svg><h3>Reposições e créditos sem rastreabilidade</h3><p>Difícil saber quantas aulas o aluno já usou no ciclo, quem tem direito a reposição por chuva e quem está sem agendar.</p></article>
+      <article class="peca"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.500v.01"/></svg><h3>Inadimplência percebida tarde demais</h3><p>Mensalidades vencidas, consumos do bistrô esquecidos e cobranças manuais constrangedoras todo início de mês.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec modulos" id="recursos">
+  <div class="w">
+    <div class="cab"><p class="rotulo">Um sistema, todos os módulos</p><h2>Tudo o que a rotina do tênis exige, conectado de ponta a ponta.</h2></div>
+    <div class="mods">
+      <article class="mod"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14M3 8h18M3 16h18M7 8v8M17 8v8M7 12h10"/></svg><h3>Reserva de Quadras</h3><p>Disponibilidade em tempo real, valores por horário, uso técnico e bloqueio rápido por chuva ou manutenção.</p></article>
+      <article class="mod"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11.500V17c3 2.500 9 2.500 12 0v-5.500M22 9v6"/></svg><h3>Aulas &amp; Reposições</h3><p>Chamada diária do professor, controle de cota mensal, validade de ciclo e crédito automático para dias de chuva.</p></article>
+      <article class="mod"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 15v5M8 20h8"/></svg><h3>Chaves Triangulares</h3><p>Etapas mensais com grupos de tenistas, pontuação automática, tabela de classificação e envio de placar.</p></article>
+      <article class="mod"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 11h2a2.500 2.500 0 0 1 0 5h-2M8 3v3M12 3v3"/></svg><h3>Bistrô &amp; Comandas</h3><p>PDV integrado ao cadastro do sócio com categorias, busca rápida e fechamento direto na fatura mensal.</p></article>
+      <article class="mod"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4zM4 7l11-4v4M20 11h-5a2.500 2.500 0 0 0 0 5h5"/></svg><h3>Financeiro &amp; Pix</h3><p>Faturas unificadas de mensalidade, aulas e bistrô com vencimentos claros e baixa automática via Pix.</p></article>
+      <article class="mod"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6.500 6.500-6.500s6.500 2.500 6.500 6.500M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.200 1 3.500 3.200 3.500 6"/></svg><h3>Portal do Sócio</h3><p>Cada tenista e professor acessa seus horários, chaves e faturas com login próprio na marca do seu clube.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="na-pratica">
+  <div class="w">
+    <div class="cab"><p class="rotulo">Por dentro do MatchClub</p><h2>Telas reais do sistema em operação.</h2><p>Nada de telas genéricas: veja como professores, recepção e tenistas usam o MatchClub todos os dias.</p></div>
+    <div class="abas" role="tablist" aria-label="Telas do sistema">
+      <button role="tab" id="a1" aria-controls="p1" aria-selected="true">Quadras &amp; Horários</button>
+      <button role="tab" id="a2" aria-controls="p2" aria-selected="false" tabindex="-1">Chaves Triangulares</button>
+      <button role="tab" id="a3" aria-controls="p3" aria-selected="false" tabindex="-1">Aulas &amp; Créditos</button>
+    </div>
+    <div class="painel" role="tabpanel" id="p1" aria-labelledby="a1"><div><h3>Disponibilidade em tempo real e gestão de bloqueios.</h3><p>Visualize quadras de saibro ou rápidas com tarifa por hora, horários livres e modo de uso técnico para treinos e manutenção.</p></div><button class="zoom" type="button" aria-label="Ampliar tela de quadras"><img src="assets/quadras.webp" width="1632" height="938" alt="Tela de quadras com horários, preços por hora e botão de agendar"></button></div>
+    <div class="painel" role="tabpanel" id="p2" aria-labelledby="a2"><div><h3>Torneios e etapas mensais que rodam sozinhos.</h3><p>Monte chaves por classe, acompanhe o progresso dos confrontos, combine jogos pelo WhatsApp e registre placares em segundos.</p></div><button class="zoom" type="button" aria-label="Ampliar tela de chaves"><img src="assets/chaves.webp" width="1636" height="938" alt="Tela de chaves mensais com classificação dos tenistas"></button></div>
+    <div class="painel" role="tabpanel" id="p3" aria-labelledby="a3"><div><h3>Controle total de cota mensal e reposições.</h3><p>Saiba exatamente quem cumpriu a cota do mês, quem tem créditos de falta ou chuva e quem precisa de atenção prioritária.</p></div><button class="zoom" type="button" aria-label="Ampliar tela de aulas"><img src="assets/alunos.webp" width="1626" height="938" alt="Tela de aulas com cota do mês e saldo de cada aluno"></button></div>
+  </div>
+</section>
+
+<section class="sec passos">
+  <div class="w">
+    <div class="cab"><p class="rotulo">No ar em 3 passos</p><h2>Implantação guiada sem parar o seu clube.</h2></div>
+    <div class="voo" aria-hidden="true"><svg viewBox="0 0 1000 130" preserveAspectRatio="none"><path d="M13 130Q180-110 353 130Q520-110 695 130Q850-70 987 60"/></svg><i></i></div>
+    <div class="tres">
+      <article class="passo"><b>01</b><h3>Configuramos para você</h3><p>Importamos seus sócios, quadras, horários e tabelas de preço em até 48 horas.</p></article>
+      <article class="passo"><b>02</b><h3>Sua equipe começa a usar</h3><p>Treinamento rápido para recepção e professores, com suporte humano direto no WhatsApp.</p></article>
+      <article class="passo"><b>03</b><h3>Você acompanha tudo</h3><p>Tenistas reservam, jogam chaves e pagam via Pix enquanto você vê tudo no painel.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="planos">
+  <div class="w">
+    <div class="cab"><p class="rotulo">Planos</p><h2>Um plano para cada fase do clube.</h2><p>14 dias grátis para testar sem compromisso, sem cartão de crédito e sem fidelidade.</p></div>
+    <div class="planos3">
+      <article class="plano"><h3>Saque</h3><p class="quem">Clubes pequenos</p><p class="preco">R$ 197 <small>/mês</small></p><ul><li>Até 2 quadras de tênis</li><li>Gestão de alunos &amp; turmas</li><li>Reserva Online</li><li>Mensalidade Pix</li></ul><a class="btn" href="#contato">Agendar demonstração</a></article>
+      <article class="plano dest escuro"><h3>Smash</h3><p class="quem">Mais escolhido</p><p class="preco">R$ 397 <small>/mês</small></p><ul><li>Tudo do Saque</li><li>Quadras ilimitadas</li><li>App com marca do clube</li><li>Relatórios e Dashboard</li><li>Torneios &amp; Rankings</li><li>Controle Financeiro Completo</li><li>Notificação no WhatsApp</li><li>IA integrada no sistema</li></ul><a class="btn" href="#contato">Agendar demonstração</a></article>
+      <article class="plano"><h3>Master</h3><p class="quem">Redes &amp; alto volume</p><p class="preco">R$ 597 <small>/mês</small></p><ul><li>Tudo do Smash</li><li>Múltiplas unidades e sedes</li><li>Relatórios executivos &amp; DRE</li><li>Gerente de conta dedicado</li><li class="breve">Em breve</li></ul><a class="btn" href="#contato">Agendar demonstração</a></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec faq" id="faq">
+  <div class="w">
+    <div class="cab"><p class="rotulo">Dúvidas frequentes</p><h2>Antes de entrar em quadra.</h2></div>
+    <div>
+      <details name="faq"><summary>O sistema serve exclusivamente para clubes de tênis?<i></i></summary><p>Sim. O MatchClub foi desenhado para a rotina real de clubes e academias de tênis: quadras de saibro ou rápida, aulas avulsas ou mensais, reposições por chuva e chaves triangulares.</p></details>
+      <details name="faq"><summary>Como funcionam as reposições de aula em dias de chuva?<i></i></summary><p>Na chamada diária, o professor marca a aula como suspensa por chuva e o sistema gera automaticamente o crédito de reposição com prazo configurável (ex.: 60 dias).</p></details>
+      <details name="faq"><summary>Os sócios precisam baixar algum aplicativo?<i></i></summary><p>Não é obrigatório. O Portal do Sócio funciona direto no navegador do celular ou computador, com login próprio e visual do seu clube.</p></details>
+      <details name="faq"><summary>Vocês ajudam a migrar os dados das nossas planilhas?<i></i></summary><p>Sim! Nossa equipe importa seus sócios, quadras, turmas e valores em até 48 horas, sem custo adicional na implantação.</p></details>
+      <details name="faq"><summary>Existe multa ou contrato de fidelidade?<i></i></summary><p>Não. Você testa grátis por 14 dias sem cartão de crédito e pode cancelar ou mudar de plano quando quiser.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec contato" id="contato">
+  <canvas id="poeira" aria-hidden="true"></canvas>
+  <div class="w">
+    <div class="escuro"><p class="rotulo">Agende sua demonstração</p><h2>Pronto para colocar seu clube no automático?</h2><p class="txt">Mostramos o MatchClub funcionando ao vivo com a rotina do seu clube de tênis em uma conversa de 20 minutos.</p><a class="btn claro" id="zap" href="https://wa.me/5500000000000" target="_blank" rel="noopener">Prefiro falar no WhatsApp</a></div>
+    <form id="form" novalidate>
+      <h3>Agende sua demonstração gratuita</h3>
+      <label>Seu nome<input name="nome" autocomplete="name" placeholder="Ex.: José Silva" required aria-describedby="e1"><span class="erro" id="e1"></span></label>
+      <label>WhatsApp<input name="fone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(00) 00000-0000" required aria-describedby="e2"><span class="erro" id="e2"></span></label>
+      <label>Nome do clube<input name="clube" autocomplete="organization" placeholder="Ex.: Clube Saibro &amp; Tênis" required aria-describedby="e3"><span class="erro" id="e3"></span></label>
+      <label>Cidade / UF<input name="cidade" placeholder="Ex.: Londrina / PR" required aria-describedby="e4"><span class="erro" id="e4"></span></label>
+      <button class="btn">Quero minha demonstração</button>
+      <p id="aviso" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="escuro">
+  <div class="w">
+    <div class="g">
+      <div><a class="logo" href="#hero" aria-label="MatchClub, voltar ao início"><img src="assets/logo-claro.webp" width="600" height="93" alt=""></a><p>Sistema de gestão para clubes de tênis.<br>Um sistema by Otimazze.</p></div>
+      <div><h3>Produto</h3><ul><li><a href="#recursos">Recursos</a></li><li><a href="#na-pratica">Na prática</a></li><li><a href="#planos">Planos</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h3>Sistema</h3><ul><li><a href="https://matchpoint.otimazze.com.br/">Portal do Sócio</a></li><li><a href="#contato">Agendar demo</a></li></ul></div>
+    </div>
+    <p class="fim2">© Since 2026 MatchClub. Sistema de gestão para clubes de tênis.</p>
+  </div>
+</footer>
+
+<dialog id="lupa" aria-label="Tela ampliada"><button class="btn peq" type="button">Fechar</button><div class="rola"><img alt=""></div></dialog>
+
+<script>
+/* CONFIGURE AQUI: número do WhatsApp que recebe os pedidos (55 + DDD + número) */
+const WHATSAPP = '5500000000000';
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const lim = (v, a, b) => Math.min(b, Math.max(a, v)), sorte = (a, b) => a + Math.random() * (b - a);
+
+/* ---------- Menu ---------- */
+const topo = $('.topo'), menu = $('.menu');
+const abre = v => { topo.classList.toggle('aberto', v); menu.setAttribute('aria-expanded', v); };
+menu.onclick = () => abre(!topo.classList.contains('aberto'));
+$('#nav').onclick = e => e.target.closest('a') && abre(false);
+addEventListener('keydown', e => { if (e.key === 'Escape' && topo.classList.contains('aberto')) { abre(false); menu.focus(); } });
+const secoes = new IntersectionObserver(es => es.forEach(e => {
+  const a = $(`#nav a[href="#${e.target.id}"]:not(.btn)`); a && a.classList.toggle('ativo', e.isIntersecting);
+}), { rootMargin: '-45% 0px -50%' });
+$$('section[id]').forEach(s => secoes.observe(s));
+
+/* ---------- Entradas e contadores ---------- */
+const ver = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; ver.unobserve(e.target);
+  const el = e.target;
+  if (el.dataset.n && !calmo) {
+    const t0 = performance.now(), n = +el.dataset.n;
+    (function f(t) {
+      const k = lim((t - t0) / 1400, 0, 1);
+      el.textContent = (el.dataset.p || '') + Math.round(n * (1 - (1 - k) ** 4)) + (el.dataset.s || '');
+      if (k < 1) requestAnimationFrame(f);
+    })(t0);
+  } else el.classList.add('on');
+}), { threshold: .35 });
+$$('[data-ver],[data-n]').forEach(e => ver.observe(e));
+
+/* ---------- Efeitos ligados à rolagem ---------- */
+const tela = $('.tela'), voo = $('.voo'), trilho = $('path', voo), bolinha = $('i', voo), passos = $$('.passo');
+const comp = trilho.getTotalLength();
+function rola() {
+  topo.classList.toggle('solto', scrollY > 40);
+  const H = innerHeight;
+  if (!calmo) {
+    const k = lim((tela.getBoundingClientRect().top - H * .15) / (H * .7), 0, 1);
+    tela.style.setProperty('--rx', k * 22 + 'deg'); tela.style.setProperty('--sc', 1 - k * .06);
+  }
+  if (voo.offsetHeight) {
+    const p = calmo ? 1 : lim((H * .88 - voo.getBoundingClientRect().top) / (H * .6), 0, 1);
+    const q = trilho.getPointAtLength(p * comp);
+    bolinha.style.transform = `translate(${q.x / 1000 * voo.offsetWidth}px,${q.y / 130 * voo.offsetHeight}px) rotate(${p * 900}deg)`;
+    [0, 352, 694].forEach((x, i) => passos[i].classList.toggle('on', q.x >= x));
+  } else passos.forEach(p => p.classList.toggle('on', p.getBoundingClientRect().top < H * .75));
+}
+let pend = 0;
+const pedeRola = () => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; rola(); }); };
+addEventListener('scroll', pedeRola, { passive: true }); addEventListener('resize', pedeRola); rola();
+
+/* ---------- Módulos: o saibro se espalha a partir do cursor ---------- */
+$$('.mod').forEach(m => ['pointerenter', 'pointerleave'].forEach(ev => m.addEventListener(ev, e => {
+  const r = m.getBoundingClientRect(); m.style.setProperty('--mx', e.clientX - r.left + 'px'); m.style.setProperty('--my', e.clientY - r.top + 'px');
+})));
+
+/* ---------- Abas e ampliação ---------- */
+const abas = $$('[role=tab]');
+function aba(i, foco) {
+  abas.forEach((a, j) => {
+    const p = $('#' + a.getAttribute('aria-controls')), on = i === j;
+    a.setAttribute('aria-selected', on); a.tabIndex = on ? 0 : -1; p.hidden = !on; p.classList.toggle('entra', on && foco !== null);
+  });
+  if (foco) abas[i].focus();
+}
+aba(0, null);
+abas.forEach((a, i) => {
+  a.onclick = () => aba(i, false);
+  a.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); aba((i + d + 3) % 3, true); } };
+});
+const lupa = $('#lupa');
+$$('.zoom').forEach(b => b.onclick = () => { const o = $('img', b), d = $('img', lupa); d.src = o.src; d.alt = o.alt; lupa.showModal(); });
+lupa.onclick = e => { if (e.target === lupa || e.target.closest('button')) lupa.close(); };
+
+/* ---------- Formulário: abre o WhatsApp com a mensagem pronta ---------- */
+$('#zap').href = 'https://wa.me/' + WHATSAPP;
+const form = $('#form');
+form.fone.oninput = () => {
+  const d = form.fone.value.replace(/\D/g, '').slice(0, 11), c = d.length > 10 ? 7 : 6;
+  form.fone.value = d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, c)}-${d.slice(c)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
+};
+const falta = { nome: 'Informe seu nome.', fone: 'Informe o WhatsApp com DDD.', clube: 'Informe o nome do clube.', cidade: 'Informe a cidade e o estado.' };
+const checa = i => {
+  const ok = i.name === 'fone' ? i.value.replace(/\D/g, '').length >= 10 : i.value.trim();
+  i.setAttribute('aria-invalid', !ok); i.parentNode.querySelector('.erro').textContent = ok ? '' : falta[i.name]; return ok;
+};
+const campos = $$('input', form);
+campos.forEach(i => i.addEventListener('input', () => i.getAttribute('aria-invalid') === 'true' && checa(i)));
+form.onsubmit = e => {
+  e.preventDefault();
+  const ruins = campos.filter(i => !checa(i)); if (ruins.length) return ruins[0].focus();
+  const m = `Olá! Quero agendar uma demonstração do MatchClub.\nNome: ${form.nome.value}\nWhatsApp: ${form.fone.value}\nClube: ${form.clube.value}\nCidade/UF: ${form.cidade.value}`;
+  open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(m)}`, '_blank', 'noopener');
+  $('#aviso').textContent = 'Abrimos o WhatsApp com seus dados. Envie a mensagem por lá para confirmar o pedido.';
+};
+
+/* ---------- Canvas: base comum ---------- */
+function palco(cv, monta, quadro) {
+  const c = cv.getContext('2d'); let L, A, vis = false, id = 0, ant = 0;
+  const s = { c, parado: calmo, rato: { x: -999, y: -999 } };
+  const passo = t => { id = 0; const dt = Math.min((t - ant) / 1000, .04); ant = t; c.clearRect(0, 0, L, A); quadro(s, dt, L, A); s.toca(); };
+  s.toca = () => { if (vis && !s.parado && !id) id = requestAnimationFrame(passo); };
+  s.desenha = () => { c.clearRect(0, 0, L, A); quadro(s, 0, L, A); };
+  const mede = () => {
+    const d = Math.min(devicePixelRatio || 1, 2); L = cv.clientWidth; A = cv.clientHeight;
+    cv.width = L * d; cv.height = A * d; c.setTransform(d, 0, 0, d, 0, 0); monta(s, L, A); s.desenha();
+  };
+  new ResizeObserver(mede).observe(cv); 
+  new IntersectionObserver(e => { vis = e[0].isIntersecting; ant = performance.now(); s.toca(); }).observe(cv);
+  cv.parentNode.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); s.rato = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+  cv.parentNode.addEventListener('pointerleave', () => s.rato = { x: -999, y: -999 });
+  return s;
+}
+/* Poeira em suspensão que desvia do cursor */
+const novaPoeira = (n, L, A) => Array.from({ length: n }, () => ({ x: Math.random() * L, y: Math.random() * A, vx: 0, vy: 0, r: sorte(.7, 2.6), f: sorte(0, 6.3), a: sorte(.2, .65) }));
+function poeira(s, lista, dt, L, A, cor) {
+  const c = s.c; c.fillStyle = cor;
+  for (const p of lista) {
+    p.f += dt * .7;
+    const dx = p.x - s.rato.x, dy = p.y - s.rato.y, d = Math.hypot(dx, dy) || 1;
+    if (d < 130) { const k = (130 - d) * 9 * dt / d; p.vx += dx * k; p.vy += dy * k; }
+    p.vx *= 1 - 2 * dt; p.vy *= 1 - 2 * dt;
+    p.x = (p.x + (p.vx + 9 + Math.sin(p.f) * 9) * dt + L) % L; p.y = (p.y + (p.vy - 7 + Math.cos(p.f) * 6) * dt + A) % A;
+    c.globalAlpha = p.a; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill();
+  }
+  c.globalAlpha = 1;
+}
+
+/* ---------- Topo: a troca de bolas ---------- */
+const area = $('#quadra'), marcador = $('#trocas');
+let trocas = 0, Q = {}, po = [], graos = [], marcas = [], rastro = [];
+const rq = [{ u: .03, v: .5 }, { u: .97, v: .5 }];          // raquetes
+const b = { u: .03, v: .5, z: .5, ini: null, t: 0 };         // bola
+const px = (u, v) => { const x = (u - .5) * Q.C, y = (v - .5) * Q.W; return [Q.x + x * Q.cos - y * Q.sin, Q.y + x * Q.sin + y * Q.cos]; };
+function bate(u, v) {   // manda a bola quicar em (u,v)
+  const lado = u > .5 ? 1 : 0;
+  b.ini = { u: b.u, v: b.v, z: Math.max(b.z, .3) }; b.t = 0; b.fase = 0; b.lado = lado;
+  b.q = { u, v }; b.dur = .55 + Math.abs(u - b.u) * .6;
+  b.fim = { u: lado ? .97 : .03, v: lim(v + (v - b.v) * .3, .1, .9) };
+}
+const responde = lado => bate(lado ? sorte(.17, .34) : sorte(.66, .83), sorte(.2, .8));
+function quica() {
+  const [x, y] = px(b.q.u, b.q.v), [ax, ay] = px(b.ini.u, b.ini.v), d = Math.hypot(x - ax, y - ay) || 1;
+  marcas.push({ x, y, g: Math.atan2(y - ay, x - ax), t: 0 }); if (marcas.length > 14) marcas.shift();
+  for (let i = 0; i < 30; i++) {
+    const g = sorte(0, 6.3), f = sorte(10, 95);
+    graos.push({ x, y, vx: Math.cos(g) * f + (x - ax) / d * 70, vy: Math.sin(g) * f + (y - ay) / d * 70, r: sorte(.8, 3.4), t: 0, dur: sorte(.6, 1.7) });
+  }
+}
+function linha(c, ...ps) { c.beginPath(); ps.forEach(([u, v], i) => c[i ? 'lineTo' : 'moveTo'](...px(u, v))); c.stroke(); }
+function raquete(c, r, lado) {
+  const [x, y] = px(r.u + (lado ? .025 : -.025), r.v), e = Q.W / 330;
+  c.save(); c.translate(x, y); c.rotate(Q.ang + (lado ? Math.PI : 0) + Math.PI / 2 + .5); c.scale(e, e);
+  c.strokeStyle = '#F6F4EF'; c.lineWidth = 1; c.globalAlpha = .75; c.beginPath();
+  for (let i = -12; i <= 12; i += 6) { const h = Math.sqrt(1 - (i / 17) ** 2) * 22, w = Math.sqrt(1 - (i / 22) ** 2) * 17; c.moveTo(i, -h); c.lineTo(i, h); c.moveTo(-w, i); c.lineTo(w, i); }
+  c.stroke(); c.globalAlpha = 1;
+  c.lineWidth = 4; c.beginPath(); c.ellipse(0, 0, 17, 22, 0, 0, 7); c.stroke();
+  c.strokeStyle = '#0B3B2C'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 25); c.lineTo(0, 50); c.stroke(); c.restore();
+}
+const jogo = palco($('#saibro'), (s, L, A) => {
+  const r = area.getBoundingClientRect(), o = $('#saibro').getBoundingClientRect(), deitada = L <= 960;
+  const h = r.height, w = r.width;
+  Q = { x: r.left - o.left + w / 2, y: r.top - o.top + h / 2, ang: deitada ? -.12 : -Math.PI / 2 + .24 };
+  if (deitada) { Q.C = Math.min(w * 1.02, h * 1.42); Q.y -= 22; } else { Q.C = Math.min(h * 1.1, w * 1.9); Q.y += 34; }
+  Q.W = Q.C * .4615; Q.cos = Math.cos(Q.ang); Q.sin = Math.sin(Q.ang);
+  po = novaPoeira(Math.round(lim(L * A / 11000, 30, 95)), L, A); marcas = []; graos = []; rastro = [];
+  if (!b.ini) responde(0);
+}, (s, dt, L, A) => {
+  const c = s.c;
+  /* piso e linhas de cal */
+  c.fillStyle = '#C8522C'; c.beginPath(); [[-.07, -.13], [1.07, -.13], [1.07, 1.13], [-.07, 1.13]].forEach(p => c.lineTo(...px(...p))); c.fill();
+  c.strokeStyle = 'rgba(246,244,239,.88)'; c.lineWidth = Math.max(2, Q.W / 110); c.lineCap = 'square';
+  linha(c, [0, 0], [1, 0], [1, 1], [0, 1], [0, 0]); linha(c, [0, .125], [1, .125]); linha(c, [0, .875], [1, .875]);
+  linha(c, [.23, .125], [.23, .875]); linha(c, [.77, .125], [.77, .875]); linha(c, [.23, .5], [.77, .5]);
+  linha(c, [0, .5], [.012, .5]); linha(c, [1, .5], [.988, .5]);
+  /* marcas da bola */
+  for (const m of marcas) { m.t += dt; c.save(); c.translate(m.x, m.y); c.rotate(m.g); c.fillStyle = `rgba(110,36,12,${lim(.5 - m.t / 24, 0, .5)})`; c.beginPath(); c.ellipse(0, 0, Q.W / 38, Q.W / 70, 0, 0, 7); c.fill(); c.restore(); }
+  /* rede */
+  c.strokeStyle = 'rgba(70,20,5,.35)'; c.lineWidth = 7; linha(c, [.508, -.06], [.508, 1.06]);
+  c.strokeStyle = '#0B3B2C'; c.lineWidth = 5; linha(c, [.5, -.06], [.5, 1.06]); c.strokeStyle = '#F6F4EF'; c.lineWidth = 2; linha(c, [.5, -.06], [.5, 1.06]);
+  /* bola */
+  b.t += dt;
+  if (!b.fase) {
+    const k = lim(b.t / b.dur, 0, 1); b.u = b.ini.u + (b.q.u - b.ini.u) * k; b.v = b.ini.v + (b.q.v - b.ini.v) * k;
+    b.z = b.ini.z * (1 - k) + 4 * k * (1 - k) * .75;
+    if (k === 1) { quica(); b.fase = 1; b.t = 0; b.d2 = .28 + Math.abs(b.fim.u - b.q.u) * .9; }
+  } else {
+    const k = lim(b.t / b.d2, 0, 1); b.u = b.q.u + (b.fim.u - b.q.u) * k; b.v = b.q.v + (b.fim.v - b.q.v) * k; b.z = k * .45 + 4 * k * (1 - k) * .2;
+    if (k === 1) { marcador.textContent = ++trocas; responde(b.lado); }
+  }
+  rq.forEach((r, i) => { r.v += ((i === b.lado ? b.fim.v : .5) - r.v) * Math.min(1, dt * 6); raquete(c, r, i); });
+  /* poeira do quique */
+  c.fillStyle = '#F3C3AC';
+  graos = graos.filter(g => (g.t += dt) < g.dur);
+  for (const g of graos) { g.vx *= 1 - 2.6 * dt; g.vy *= 1 - 2.6 * dt; g.x += g.vx * dt; g.y += g.vy * dt; c.globalAlpha = .85 * (1 - g.t / g.dur); c.beginPath(); c.arc(g.x, g.y, g.r, 0, 7); c.fill(); }
+  c.globalAlpha = 1;
+  const [x, y0] = px(b.u, b.v), alt = b.z * Q.W * .2, y = y0 - alt, R = Q.W / 34 * (1 + b.z * .35);
+  c.fillStyle = 'rgba(60,18,4,.4)'; c.beginPath(); c.ellipse(x + alt * .35, y0 + 3, R, R * .7, 0, 0, 7); c.fill();
+  if (dt) { rastro.push([x, y]); if (rastro.length > 14) rastro.shift(); }
+  rastro.forEach(([a, d], i) => { c.fillStyle = `rgba(217,232,74,${i / 14 * .3})`; c.beginPath(); c.arc(a, d, R * (.3 + i / 14 * .6), 0, 7); c.fill(); });
+  c.fillStyle = '#D9E84A'; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = R / 5; c.beginPath(); c.arc(x - R * 1.15, y, R, -.75, .75); c.stroke(); c.beginPath(); c.arc(x + R * 1.15, y, R, Math.PI - .75, Math.PI + .75); c.stroke();
+  poeira(s, po, dt, L, A, '#F3C3AC');
+});
+area.addEventListener('pointerup', e => {
+  if (e.target.closest('.placar') || jogo.parado) return;
+  const o = $('#saibro').getBoundingClientRect(), x = e.clientX - o.left - Q.x, y = e.clientY - o.top - Q.y;
+  let u = (x * Q.cos + y * Q.sin) / Q.C + .5, v = (-x * Q.sin + y * Q.cos) / Q.W + .5;
+  u = u > .5 ? lim(u, .56, .9) : lim(u, .1, .44); marcador.textContent = ++trocas; bate(u, lim(v, .05, .95));
+});
+const pausa = $('#pausa');
+const icone = () => { pausa.setAttribute('aria-label', jogo.parado ? 'Iniciar animação' : 'Pausar animação'); $('path', pausa).setAttribute('d', jogo.parado ? 'M4 2l10 6-10 6z' : 'M3 2h3.500v12H3zM9.500 2H13v12H9.500z'); };
+pausa.onclick = () => { jogo.parado = !jogo.parado; icone(); jogo.toca(); }; icone();
+
+/* ---------- Contato: poeira de saibro sobre o verde ---------- */
+let po2 = [];
+palco($('#poeira'), (s, L, A) => po2 = novaPoeira(Math.round(lim(L * A / 9000, 30, 100)), L, A), (s, dt, L, A) => poeira(s, po2, dt, L, A, '#E9A98E'));
+</script>
+</body>
+</html>
