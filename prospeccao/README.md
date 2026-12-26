@@ -25,6 +25,8 @@ A aba vazia que veio com a planilha pode ser apagada.
 
 Deu certo? Preencha a cidade nas outras linhas, marque **Ativa = Sim** e use limite 50. Buscar de novo é cobrado de novo, mesmo para clubes já conhecidos.
 
+O gasto é limitado pelo número de locais. Há também um teto por busca enviado à Apify, que não aceita menos de US$ 0,50; isso é um limite, não o valor cobrado.
+
 ## Preparar os clubes
 
 1. Em **Clubes**, marque **Válido** = Sim ou Não. A coluna **Alerta** aponta possíveis lojas, quadras públicas e contatos repetidos.
@@ -60,6 +62,7 @@ O menu só aparece no computador. No celular dá para abrir os links e marcar o 
 | Menu não aparece | Recarregue a página e confira se o script foi salvo |
 | "Apify respondeu 401" | Gere uma chave nova e configure de novo |
 | "Apify respondeu 402" | Crédito ou limite de gasto atingido na Apify |
+| "Maximum cost per run is less than..." | Versão antiga do script. Cole o `Codigo.gs` atual |
 | **Parcial** | O que veio foi importado e a fila parou. Confira na Apify antes de repetir |
 | **Falhou** | Veja **Detalhe** e as execuções na Apify antes de repetir, para não pagar duas vezes |
 | "Falta a coluna..." | Devolva o título original da coluna |

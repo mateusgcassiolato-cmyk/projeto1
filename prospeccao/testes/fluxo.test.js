@@ -28,10 +28,13 @@ test('preparar duas vezes não apaga nada', () => {
 test('busca: confirma, limita custo e protege a chave', () => {
   const t = pronto(); t.s.buscarClubes(); const [p] = t.posts();
   assert.match(t.avisos.at(-2) + t.avisos.at(-1), /US\$ 0,06/);
-  assert.match(p.url, /maxTotalChargeUsd=0\.07/); assert.doesNotMatch(p.url, /segredo/);
+  assert.match(p.url, /maxTotalChargeUsd=0\.50/, 'mínimo aceito pela Apify'); assert.doesNotMatch(p.url, /segredo/);
   assert.equal(p.op.headers.Authorization, 'Bearer segredo');
   assert.equal(p.corpo.maxCrawledPlacesPerSearch, 10); assert.equal(p.corpo.locationQuery, 'Campinas, Brasil');
   assert.equal(p.corpo.scrapeContacts, true); assert.equal(p.corpo.maximumLeadsEnrichmentRecords, 0);
+});
+test('acima do mínimo, o teto acompanha o custo', () => {
+  const t = pronto(); t.set('Buscas', 2, 'Limite', 200); t.s.buscarClubes(); assert.match(t.posts()[0].url, /maxTotalChargeUsd=1\.21/);
 });
 test('recusar a confirmação não gasta', () => { const t = pronto({ ok: false }); t.s.buscarClubes(); assert.equal(t.posts().length, 0); });
 test('segundo clique não inicia outra busca', () => { const t = pronto(); t.s.buscarClubes(); t.s.buscarClubes(); assert.equal(t.posts().length, 1); });

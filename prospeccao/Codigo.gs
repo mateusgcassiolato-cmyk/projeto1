@@ -330,6 +330,7 @@ var COLETOR_LOCAIS = 'compass~crawler-google-places';
 var COLETOR_AVALIACOES = 'compass~Google-Maps-Reviews-Scraper';
 var MAX_AVALIACOES_CLUBES = 200;
 var MAX_ERROS = 30;
+var TETO_MINIMO = 0.5; // A Apify recusa execuções com teto menor, em US$.
 
 var GRUPOS_CLUBES = [
   ['Resultado', '#e3e5e8', ['Prioridade', 'Nota']],
@@ -585,7 +586,7 @@ function buscarClubes() {
     if (ruim) { ui.alert('Na linha ' + ruim._linha + ' de Buscas, preencha a cidade e um limite de 1 a 500.'); return; }
     var locais = ativas.reduce(function (t, b) { return t + Number(b['Limite']); }, 0);
     var custo = locais * precoLocal_(cfg);
-    if (!confirmar_('Buscar clubes', ativas.length + ' busca(s), até ' + locais + ' locais.\nCusto máximo estimado: ' + dolar_(custo) + '.\n\nIniciar?')) return;
+    if (!confirmar_('Buscar clubes', ativas.length + ' busca(s), até ' + locais + ' locais.\nCusto estimado: ' + dolar_(custo) + '.\n\nIniciar?')) return;
     L.itens.forEach(function (b) {
       if (ativas.indexOf(b) >= 0) gravar_(L, b._linha, { 'Situação': 'Na fila', 'Detalhe': '' });
       else if (b['Situação'] === 'Na fila') gravar_(L, b._linha, { 'Situação': 'Não iniciada' });
@@ -596,9 +597,9 @@ function buscarClubes() {
 
 function precoLocal_(cfg) { return cfg['Preço: local (US$)'] + cfg['Preço: contatos do site (US$)']; }
 
-/** Teto enviado à Apify: custo previsto mais um centavo para a taxa de início. */
+/** Teto enviado à Apify: custo previsto mais um centavo para a taxa de início, respeitando o mínimo dela. */
 function iniciar_(coletor, entrada, custo) {
-  var teto = (Math.ceil(custo * 100 - 1e-6) / 100 + 0.01).toFixed(2);
+  var teto = Math.max(TETO_MINIMO, Math.ceil(custo * 100 - 1e-6) / 100 + 0.01).toFixed(2);
   return apify_('post', '/acts/' + coletor + '/runs?timeout=3600&maxTotalChargeUsd=' + teto, entrada).data;
 }
 
@@ -641,7 +642,7 @@ function buscarAvaliacoes() {
     }).map(function (c) { return c['Código do local']; }).slice(0, MAX_AVALIACOES_CLUBES);
     if (!ids.length) { SpreadsheetApp.getUi().alert('Nenhum clube com Válido = Sim aguardando leitura de avaliações.'); return; }
     var custo = ids.length * por * cfg['Preço: avaliação (US$)'];
-    if (!confirmar_('Buscar avaliações', ids.length + ' clube(s), até ' + por + ' avaliações de cada.\nCusto máximo estimado: ' + dolar_(custo) + '.\n\nIniciar?')) return;
+    if (!confirmar_('Buscar avaliações', ids.length + ' clube(s), até ' + por + ' avaliações de cada.\nCusto estimado: ' + dolar_(custo) + '.\n\nIniciar?')) return;
     var r;
     try {
       r = iniciar_(COLETOR_AVALIACOES, { placeIds: ids, maxReviews: por, reviewsSort: 'newest', language: 'pt-BR', reviewsOrigin: 'google', personalData: false }, custo);
