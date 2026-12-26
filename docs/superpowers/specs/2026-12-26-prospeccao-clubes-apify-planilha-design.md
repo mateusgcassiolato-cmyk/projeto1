@@ -1,6 +1,6 @@
 # Plano: prospecção de clubes de tênis e beach tennis (Apify + Google Sheets)
 
-**Situação:** aguardando aprovação. Nada foi construído nem executado.
+**Situação:** aprovado em 26/12/2026 e construído em `prospeccao/`. Falta instalar e validar com 10 locais.
 
 ## 1. Objetivo
 
@@ -200,3 +200,12 @@ O link do WhatsApp só abre a conversa com o texto. **Quem envia é sempre você
    - **Parar ou trocar a fonte:** contatos ruins mesmo após corrigir os termos.
 
 **O que você precisa ter antes da etapa 2:** cidade do teste, conta Apify, conta Google e o nome do produto. Se 200 locais não renderem 50 válidos, ampliar para cidades vizinhas dentro do limite de gasto.
+
+## 11. Ajustes feitos na construção
+
+- **Troca de sistema:** é uma coluna (**Abordagem**) para filtrar, não uma visão separada.
+- **Reclamação:** conta só avaliação de até 3 estrelas sobre reserva, atendimento ou cobrança. A mensagem sobre reclamação só é usada quando você marca **Reclamação confirmada = Sim**.
+- **Mensagens:** "em {clube}" evita erro entre "da arena" e "do clube". Há um modelo neutro para quando não se sabe como o clube reserva.
+- **Painel:** barras de texto em vez de gráficos, para funcionar no celular.
+- **Colunas novas:** WhatsApp confirmado, Contato funciona e datas de primeiro contato, resposta e demonstração, que alimentam o painel.
+- **Buscas:** uma execução por vez. A primeira linha já vem com limite de 10 locais.
